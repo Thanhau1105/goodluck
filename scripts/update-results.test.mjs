@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { GAMES, parseHistory, parseDetail, updateResults } from './update-results.mjs';
+import { GAMES, SECONDARY_URLS, parseHistory, parseDetail, parseSecondary, updateResults } from './update-results.mjs';
 
 const now = new Date('2026-12-24T15:15:00Z');
 const sample = {
@@ -31,6 +31,15 @@ function history(key, entries = sample[key]) {
 function detail(key, entry, previousId) {
   const [id, date, numbers] = entry;
   return `<h5>Kỳ quay thưởng <b>#${id}</b> ngày <b>${date}</b></h5><div class="day_so_ket_qua_v2"><center>${balls(numbers)}</center></div><a href="javascript:ClientDrawResult('${previousId}')">Trước</a>`;
+}
+function secondary(key, entries = sample[key]) {
+  const path = new URL(SECONDARY_URLS[key]).pathname;
+  return entries.map(([id, date, numbers]) => {
+    const [day, month, year] = date.split('/');
+    const hour = key === 'lotto' ? (Number(id) % 2 ? '13' : '21') : '18';
+    const items = numbers.map((n, i) => `${GAMES[key].specialMax && i === numbers.length - 1 ? '<li class="cong">+</li>' : ''}<li${i === numbers.length - 1 ? ' class="db"' : ''}>${String(n).padStart(2, '0')}</li>`).join('');
+    return `<article class="vk vk-cuongve vkt-${key}"><header class="vk-cuong"><div><h2><a href="${path}/ngay-${day}-${month}-${year}">Vé ${GAMES[key].label} kỳ ${Number(id)}</a></h2><p>Quay lúc ${hour} giờ, ${Number(day)} tháng ${Number(month)} năm ${year}</p></div></header><ol class="vk-o">${items}</ol></article>`;
+  }).join('');
 }
 
 test('parses three official-table formats; Lotto special may equal main; Power bonus stays separate', () => {
@@ -117,4 +126,52 @@ test('refuses to overwrite a newer snapshot with a regressed source', async () =
   assert.equal(result.games.lotto.draws[0].id, '01089');
   assert.equal(result.games.lotto.fetchedAt, previous.games.lotto.fetchedAt);
   assert.match(result.updateErrors.lotto, /regressed/);
+});
+
+test('secondary publisher parses all game results and explicit draw sessions', () => {
+  for (const key of Object.keys(GAMES)) {
+    const draws = parseSecondary(secondary(key), key, now);
+    const official = parseHistory(history(key), key, now);
+    assert.deepEqual(draws.map(({ id, date, main, special }) => ({ id, date, main, special })),
+      official.map(({ id, date, main, special }) => ({ id, date, main, special })));
+    assert.ok(draws[0].sourceUrl.startsWith(SECONDARY_URLS[key]));
+  }
+  assert.equal(parseSecondary(secondary('lotto'), 'lotto', now)[0].drawTime, '21:00');
+  assert.equal(parseSecondary(secondary('lotto'), 'lotto', now)[1].drawTime, '13:00');
+  assert.throws(() => parseSecondary(secondary('lotto'), 'power', now));
+  assert.throws(() => parseSecondary(secondary('lotto').replace('<li>01</li>', '<li>?</li>'), 'lotto', now));
+  assert.throws(() => parseSecondary(secondary('lotto').replace('/ngay-24-12-2026', '/ngay-25-12-2026'), 'lotto', now));
+});
+
+test('blocked official source falls back to named publisher without claiming official fetch', async () => {
+  const previous = await updateResults({}, { fetchPage: fetchTables, now });
+  const fetchPage = async (url) => {
+    if (url.includes('vietlott.vn')) throw new Error('HTTP 403');
+    const key = Object.keys(GAMES).find((key) => url === SECONDARY_URLS[key]);
+    assert.ok(key);
+    return secondary(key);
+  };
+  const timestamp = new Date('2026-12-24T16:15:00Z');
+  const result = await updateResults(previous, { fetchPage, now: timestamp });
+  assert.deepEqual(result.updateErrors, {});
+  for (const key of Object.keys(GAMES)) {
+    assert.equal(result.games[key].source, 'XSMN.net');
+    assert.equal(result.games[key].sourceUrl, SECONDARY_URLS[key]);
+    assert.equal(result.games[key].fetchedAt, timestamp.toISOString());
+  }
+});
+
+test('conflicting publisher numbers for known draws never overwrite a valid snapshot', async () => {
+  const previous = await updateResults({}, { fetchPage: fetchTables, now });
+  const fetchPage = async (url) => {
+    if (url.includes('vietlott.vn')) throw new Error('HTTP 403');
+    const key = Object.keys(GAMES).find((key) => url === SECONDARY_URLS[key]);
+    const entries = structuredClone(sample[key]);
+    entries[0][2][0] = entries[0][2][0] + 1;
+    return secondary(key, entries);
+  };
+  const result = await updateResults(previous, { fetchPage, now: new Date('2026-12-24T16:15:00Z') });
+  assert.deepEqual(result.games, previous.games);
+  assert.equal(Object.keys(result.updateErrors).length, 3);
+  assert.match(result.updateErrors.lotto, /conflicts with saved draw/);
 });

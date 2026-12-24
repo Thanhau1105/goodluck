@@ -15,15 +15,17 @@ Tên “Max 3D Pro” trong phiên bản cũ không khớp với thể lệ 5 s�
 
 ## Dữ liệu chính thức và cập nhật
 
-Nguồn kết quả là lịch sử chính thức của Vietlott:
+Nguồn ưu tiên là lịch sử chính thức của Vietlott:
 
 - [Lotto 5/35](https://vietlott.vn/vi/trung-thuong/ket-qua-trung-thuong/winning-number-535)
 - [Mega 6/45](https://vietlott.vn/vi/trung-thuong/ket-qua-trung-thuong/winning-number-645)
 - [Power 6/55](https://vietlott.vn/vi/trung-thuong/ket-qua-trung-thuong/winning-number-655)
 
-`scripts/update-results.mjs` lấy ba kỳ hoàn tất gần nhất cho từng hình thức, kiểm tra ngày/kỳ/số và lưu vào `data/results.json`. Nếu trang lịch sử không dùng được, chương trình thử trang chi tiết chính thức và liên kết kỳ trước. Nếu nguồn lỗi hoặc dữ liệu không hợp lệ, chương trình giữ nguyên bộ số và thời điểm kiểm tra thành công trước đó; giao diện hiện cảnh báo. Thời điểm trong giao diện dùng giờ Việt Nam. Vietlott không cung cấp giờ phiên quay rõ ràng trong bảng được dùng nên giao diện ghi ngày và mã kỳ, không tự suy đoán giờ.
+Vietlott có thể chặn địa chỉ IP của GitHub Actions. Khi đó chương trình dùng nguồn dự phòng XSMN.net: [Lotto](https://www.xsmn.net/kqxslotto535), [Mega](https://www.xsmn.net/kqxsmega), [Power](https://www.xsmn.net/kqxspower). Nguồn thực tế được ghi rõ cho từng hình thức trên giao diện; không gắn nhãn nguồn dự phòng thành dữ liệu lấy trực tiếp từ Vietlott.
 
-Workflow **Refresh official results** chạy hằng ngày theo giờ Việt Nam: 13:10, 13:35, 18:45, 21:10 và 21:35. Có thể chạy ngay trong tab **Actions → Refresh official results → Run workflow** của GitHub. Nút tải lại trên website lấy bản JSON đã được máy chủ cập nhật; nó không trực tiếp kích hoạt thu thập từ Vietlott.
+`scripts/update-results.mjs` lấy ba kỳ hoàn tất gần nhất cho từng hình thức, kiểm tra ngày/kỳ/số và lưu vào `data/results.json`. Nếu trang lịch sử không dùng được, chương trình thử trang chi tiết chính thức và liên kết kỳ trước, rồi đến nguồn dự phòng. Nếu các nguồn đều lỗi hoặc dữ liệu không hợp lệ, chương trình giữ nguyên bộ số và thời điểm kiểm tra thành công trước đó; giao diện hiện cảnh báo. Thời điểm trong giao diện dùng giờ Việt Nam. Giao diện ghi ngày và mã kỳ, không tự suy đoán giờ phiên quay.
+
+Workflow **Refresh lottery results** chạy hằng ngày theo giờ Việt Nam: 13:10, 13:35, 18:45, 21:10 và 21:35. Có thể chạy ngay trong tab **Actions → Refresh lottery results → Run workflow** của GitHub. Nút tải lại trên website lấy bản JSON đã được máy chủ cập nhật; nó không trực tiếp kích hoạt thu thập từ Vietlott.
 
 Đây là GitHub Pages với dữ liệu được cập nhật bằng GitHub Actions, không cần backend thường trực. Kho công khai sử dụng hạ tầng miễn phí. Lịch Actions có thể chạy trễ; [GitHub cũng có thể vô hiệu lịch sau 60 ngày kho công khai không có hoạt động](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule). Khi đó bật lại workflow trong tab Actions. Việc thay đổi HTML của Vietlott có thể cần cập nhật bộ phân tích; dữ liệu cũ không được đánh dấu thành mới khi lỗi.
 

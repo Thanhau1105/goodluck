@@ -126,7 +126,7 @@ function drawDate(date) {
 function sourceLink(url, text) {
   try {
     const parsed = new URL(url);
-    if (parsed.protocol !== 'https:' || !['vietlott.vn', 'www.vietlott.vn'].includes(parsed.hostname)) return null;
+    if (parsed.protocol !== 'https:' || !['vietlott.vn', 'www.vietlott.vn', 'xsmn.net', 'www.xsmn.net'].includes(parsed.hostname)) return null;
     const link = element('a', 'inline-link', text);
     link.href = parsed.href;
     link.target = '_blank';
@@ -205,9 +205,11 @@ function renderRecent() {
   else status.textContent = `${draws.length} kỳ gần nhất đã có trong dữ liệu · Chọn 1–3 kỳ để loại trừ.`;
   $('source-note').replaceChildren();
   if (draws.length) {
-    const link = sourceLink(gameData?.sourceUrl, 'Nguồn: Vietlott');
+    const sourceName = gameData?.source === 'XSMN.net' ? 'XSMN.net' : 'Vietlott';
+    const link = sourceLink(gameData?.sourceUrl, `Nguồn: ${sourceName}`);
     if (link) $('source-note').append(link);
     if (hasTimestamp) $('source-note').append(document.createTextNode(` · Kiểm tra ${new Intl.DateTimeFormat('vi-VN', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Asia/Ho_Chi_Minh' }).format(fetchedAt)} (giờ VN).`));
+    if (sourceName !== 'Vietlott') $('source-note').append(document.createTextNode(' Nguồn dự phòng khi Vietlott không truy cập được.'));
     if (gameId === 'power') $('source-note').append(document.createTextNode(' Bóng vàng là số Power; chỉ 6 số chính được thêm vào loại trừ.'));
   }
   selectionChanged();

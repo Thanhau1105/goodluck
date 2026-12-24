@@ -8,6 +8,11 @@ export const GAMES = {
   mega: { label: 'Mega 6/45', route: '645', count: 6, max: 45, specialMax: null, maxAgeDays: 8 },
   power: { label: 'Power 6/55', route: '655', count: 6, max: 55, specialMax: 55, maxAgeDays: 8 },
 };
+export const SECONDARY_URLS = {
+  lotto: 'https://www.xsmn.net/kqxslotto535',
+  mega: 'https://www.xsmn.net/kqxsmega',
+  power: 'https://www.xsmn.net/kqxspower',
+};
 
 const text = (html) => html.replace(/<[^>]*>/g, '').replace(/&nbsp;|&#160;/g, ' ').trim();
 
@@ -99,6 +104,39 @@ export function parseDetail(html, key) {
   return { draw, previousId };
 }
 
+export function parseSecondary(html, key, now = new Date()) {
+  const draws = [];
+  const sourceUrl = SECONDARY_URLS[key];
+  for (const article of html.matchAll(/<article\b[^>]*class=["']([^"']*)["'][^>]*>([\s\S]*?)<\/article>/gi)) {
+    if (!article[1].split(/\s+/).includes(`vkt-${key}`)) continue;
+    const header = article[2].match(/<header\b[^>]*>([\s\S]*?)<\/header>/i)?.[1] ?? '';
+    const title = text(header.replace(/<[^>]*>/g, ' '));
+    if (!title.includes(`Vé ${GAMES[key].label}`)) continue;
+    const id = title.match(/kỳ\s+(\d+)\b/i)?.[1];
+    const date = title.match(/Quay lúc\s+(\d{1,2})\s+giờ,\s+(\d{1,2})\s+tháng\s+(\d{1,2})\s+năm\s+(\d{4})/i);
+    const list = article[2].match(/<ol\b[^>]*class=["']vk-o["'][^>]*>([\s\S]*?)<\/ol>/i)?.[1];
+    // Live / pending articles have no completed ID or ball list; do not treat them as draws.
+    if (!id || !date || !list) continue;
+    const numbers = [...list.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/gi)].map((m) => text(m[1]))
+      .filter((value) => value !== '+').map((value) => {
+        if (!/^\d{1,2}$/.test(value)) throw new Error('Incomplete publisher result balls');
+        return Number(value);
+      });
+    const [, hour, day, month, year] = date;
+    if (!['13', '18', '21'].includes(hour)) throw new Error('Unexpected publisher draw time');
+    const draw = makeDraw(key, id.padStart(5, '0'), `${day.padStart(2, '0')}/${month.padStart(2, '0')}/${year}`, numbers);
+    const href = header.match(/<h2\b[^>]*>\s*<a\b[^>]*href=["']([^"']+)["']/i)?.[1];
+    const link = href ? new URL(href, sourceUrl) : new URL(sourceUrl);
+    const expectedPath = `${new URL(sourceUrl).pathname}/ngay-${day.padStart(2, '0')}-${month.padStart(2, '0')}-${year}`;
+    if (link.origin !== new URL(sourceUrl).origin || link.pathname !== expectedPath) {
+      throw new Error('Publisher draw link does not match result date');
+    }
+    draws.push({ ...draw, drawTime: `${hour.padStart(2, '0')}:00`, sourceUrl: link.href });
+  }
+  draws.sort((a, b) => Number(b.id) - Number(a.id));
+  return validateDraws(draws.slice(0, 3), key, now);
+}
+
 export async function fetchHtml(url) {
   let lastError;
   for (let attempt = 0; attempt < 2; attempt++) {
@@ -116,11 +154,11 @@ export async function fetchHtml(url) {
   throw lastError;
 }
 
-async function getLatest(key, fetchPage, now) {
+async function getOfficialLatest(key, fetchPage, now) {
   const game = GAMES[key];
   const sourceUrl = `${BASE}winning-number-${game.route}`;
   try {
-    return { draws: parseHistory(await fetchPage(sourceUrl), key, now), sourceUrl };
+    return { draws: parseHistory(await fetchPage(sourceUrl), key, now), source: 'Vietlott', sourceUrl };
   } catch (historyError) {
     console.warn(`${game.label}: history unavailable (${historyError.message}); trying official detail pages`);
     const draws = [];
@@ -131,7 +169,34 @@ async function getLatest(key, fetchPage, now) {
       if (i < 2 && !previousId) throw new Error('Missing previous-draw link');
       url = `${BASE}${game.route}?id=${previousId}&nocatche=1`;
     }
-    return { draws: validateDraws(draws, key, now), sourceUrl };
+    return { draws: validateDraws(draws, key, now), source: 'Vietlott', sourceUrl };
+  }
+}
+
+async function getLatest(key, fetchPage, now, savedDraws = []) {
+  const ensureConsistency = (result) => {
+    if (savedDraws[0] && Number(result.draws[0].id) < Number(savedDraws[0].id)) {
+      throw new Error('Source regressed to an older draw; keeping saved results');
+    }
+    for (const draw of result.draws) {
+      const saved = savedDraws.find((item) => Number(item.id) === Number(draw.id));
+      if (saved && (saved.date !== draw.date || saved.special !== draw.special
+          || JSON.stringify(saved.main) !== JSON.stringify(draw.main))) {
+        throw new Error(`Source conflicts with saved draw #${draw.id}; keeping saved results`);
+      }
+    }
+    return result;
+  };
+  try {
+    return ensureConsistency(await getOfficialLatest(key, fetchPage, now));
+  } catch (officialError) {
+    console.warn(`${GAMES[key].label}: official source unavailable (${officialError.message}); trying XSMN.net`);
+    try {
+      const sourceUrl = SECONDARY_URLS[key];
+      return ensureConsistency({ draws: parseSecondary(await fetchPage(sourceUrl), key, now), source: 'XSMN.net', sourceUrl });
+    } catch (secondaryError) {
+      throw new Error(`Vietlott: ${officialError.message}; XSMN.net: ${secondaryError.message}`);
+    }
   }
 }
 
@@ -142,11 +207,8 @@ export async function updateResults(previous = {}, { fetchPage = fetchHtml, now 
   let successes = 0;
   await Promise.all(Object.keys(GAMES).map(async (key) => {
     try {
-      const { draws, sourceUrl } = await getLatest(key, fetchPage, now);
-      if (games[key]?.draws?.[0] && Number(draws[0].id) < Number(games[key].draws[0].id)) {
-        throw new Error('Source regressed to an older draw; keeping saved results');
-      }
-      games[key] = { label: GAMES[key].label, source: 'Vietlott', sourceUrl, fetchedAt: timestamp, draws };
+      const { draws, source, sourceUrl } = await getLatest(key, fetchPage, now, games[key]?.draws);
+      games[key] = { label: GAMES[key].label, source, sourceUrl, fetchedAt: timestamp, draws };
       successes++;
     } catch (error) {
       // Do not change fetchedAt or replace a good snapshot on a failed request.
