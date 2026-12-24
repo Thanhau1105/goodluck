@@ -2,11 +2,22 @@ name: Refresh lottery results
 
 on:
   schedule:
-    # Asia/Ho_Chi_Minh: 13:10, 13:35, 18:45, 21:10, 21:35.
-    # Scheduled jobs may start late; the site always displays the actual checked time.
-    - cron: '10,35 6,14 * * *'
-    - cron: '45 11 * * *'
+    # Wake four minutes early to allow for the queue. Times here are UTC.
+    # Lotto 13h/21h daily, Power 18h Tue/Thu/Sat, Mega 18h Wed/Fri/Sun.
+    - cron: '56 5,13 * * *'
+    - cron: '56 10 * * 2,4,6'
+    - cron: '56 10 * * 0,3,5'
+    # Recovery runs pick up delayed or missed results, skipping current games.
+    - cron: '13,42 6,14 * * *'
+    - cron: '13,42 11 * * 0,2-6'
+    - cron: '42 7,12,15,23 * * *'
   workflow_dispatch:
+    inputs:
+      game:
+        description: 'Hình thức cần kiểm tra'
+        type: choice
+        options: [all, lotto, mega, power]
+        default: all
 
 permissions:
   contents: write
@@ -20,9 +31,10 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 45
     outputs:
       failed: ${{ steps.refresh.outcome == 'failure' }}
+      changed: ${{ steps.save.outputs.changed }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -31,12 +43,16 @@ jobs:
         with:
           node-version: '24'
       - name: Verify result parsing and failure recovery
-        run: node --test scripts/update-results.test.mjs
+        run: npm test
       - name: Fetch three completed draws for each game
         id: refresh
         continue-on-error: true
+        env:
+          SCHEDULED: ${{ github.event_name == 'schedule' }}
+          GAME: ${{ inputs.game || 'all' }}
         run: node scripts/update-results.mjs
       - name: Save valid results and refresh status
+        id: save
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
@@ -45,11 +61,13 @@ jobs:
             git commit -m 'Update lottery results'
             git pull --rebase origin main
             git push origin HEAD:main
+            echo 'changed=true' >> "$GITHUB_OUTPUT"
           fi
   # Pushes made with GITHUB_TOKEN do not trigger a push workflow.
   # Calling the deployment directly keeps the public site up to date.
   deploy:
     needs: refresh
+    if: needs.refresh.outputs.changed == 'true'
     uses: ./.github/workflows/pages.yml
   report:
     needs: [refresh, deploy]

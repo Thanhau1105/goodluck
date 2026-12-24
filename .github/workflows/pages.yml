@@ -38,7 +38,7 @@ jobs:
       - name: Stage public website only
         run: |
           mkdir -p _site/data
-          cp index.html styles.css app.mjs core.mjs _site/
+          cp index.html styles.css app.mjs core.mjs schedule.mjs live.mjs _site/
           cp data/results.json _site/data/
           for asset in favicon.ico favicon.svg apple-touch-icon.png manifest.webmanifest; do
             if [ -f "$asset" ]; then cp "$asset" _site/; fi

@@ -7,8 +7,8 @@
   <meta name="description" content="Tạo bộ số ngẫu nhiên cho Lotto 5/35, Mega 6/45 và Power 6/55. Chọn số loại trừ hoặc dùng kết quả ba kỳ gần nhất, không cần đăng nhập.">
   <title>Goodluck — Thử vận may</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='20' fill='%23c83935'/%3E%3Cpath d='M32 12l5.5 14.5L52 32l-14.5 5.5L32 52l-5.5-14.5L12 32l14.5-5.5z' fill='white'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="./styles.css">
-  <script type="module" src="./app.mjs"></script>
+  <link rel="stylesheet" href="./styles.css?v=3">
+  <script type="module" src="./app.mjs?v=3"></script>
 </head>
 <body>
   <div class="app-shell">
@@ -55,12 +55,26 @@
               <div><p class="step-label">02 / THAM KHẢO KẾT QUẢ</p><h2 id="history-title">Ba kỳ gần nhất</h2></div>
               <span class="heading-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a8 8 0 1 1 2 6M4 5v6h6M12 7v5l3 2"/></svg></span>
             </div>
-            <p class="section-copy">Chọn từ 1 đến 3 kỳ, rồi thêm các số đã về vào danh sách loại trừ.</p>
+            <div class="draw-panel">
+              <div id="draw-schedule"></div>
+              <div class="refresh-controls">
+                <label for="refresh-interval">Tự kiểm tra khi chờ kết quả</label>
+                <select id="refresh-interval">
+                  <option value="30">30 giây</option>
+                  <option value="60">1 phút</option>
+                  <option value="120">2 phút</option>
+                  <option value="300">5 phút</option>
+                  <option value="0">Tắt</option>
+                </select>
+              </div>
+            </div>
             <div id="recent-status" class="recent-status" role="status" aria-live="polite">Đang tải kết quả…</div>
             <div id="recent-draws" class="recent-draws"></div>
-            <button id="retry-results" class="text-button retry-button" type="button">Tải lại kết quả</button>
             <button id="apply-draws" class="secondary-button apply-button" type="button" disabled>Thêm vào số loại trừ</button>
-            <button id="clear-draw-selection" class="text-button clear-draw-button" type="button" disabled>Bỏ chọn các kỳ</button>
+            <div class="draw-actions">
+              <button id="clear-draw-selection" class="text-button clear-draw-button" type="button" disabled>Bỏ chọn các kỳ</button>
+              <button id="retry-results" class="text-button retry-button" type="button">Kiểm tra ngay</button>
+            </div>
             <p id="source-note" class="source-note"></p>
           </section>
           <section id="results-section" class="card results-card" aria-labelledby="results-title" hidden>

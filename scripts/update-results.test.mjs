@@ -161,6 +161,19 @@ test('blocked official source falls back to named publisher without claiming off
   }
 });
 
+test('a stale official table cannot hide a new Lotto session and its first observation survives rechecks', async () => {
+  const previous = await updateResults({}, { fetchPage: fetchTables, now });
+  const nextDraws = [['01089', '25/12/2026', [1, 2, 3, 4, 5, 8]], ...sample.lotto.slice(0, 2)];
+  const fetchPage = url => url === SECONDARY_URLS.lotto ? secondary('lotto', nextDraws) : fetchTables(url);
+  const checked = new Date('2026-12-25T06:02:00Z');
+  const result = await updateResults(previous, { keys: ['lotto'], fetchPage, now: checked });
+  assert.equal(result.games.lotto.draws[0].id, '01089');
+  assert.equal(result.games.lotto.source, 'XSMN.net');
+  assert.equal(result.games.mega.fetchedAt, previous.games.mega.fetchedAt);
+  const recheck = await updateResults(result, { keys: ['lotto'], fetchPage, now: new Date('2026-12-25T06:25:00Z') });
+  assert.equal(recheck.games.lotto.draws[0].firstSeenAt, checked.toISOString());
+});
+
 test('conflicting publisher numbers for known draws never overwrite a valid snapshot', async () => {
   const previous = await updateResults({}, { fetchPage: fetchTables, now });
   const fetchPage = async (url) => {

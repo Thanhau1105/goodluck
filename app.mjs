@@ -1,15 +1,19 @@
 import { GAMES, formatNumber, generateLines, validDraw, exclusionsFromDraws } from './core.mjs';
+import { drawWindow, drawTimestamp, drawHour, isCurrent, SCHEDULE, slotLabel } from './schedule.mjs';
+import { readLive, usableHistory } from './live.mjs';
 
 const $ = id => document.getElementById(id);
 const STORAGE_KEY = 'goodluck.preferences.v2';
 const DATA_KEY = 'goodluck.results.v1';
-const states = Object.fromEntries(Object.keys(GAMES).map(id => [id, { main: new Set(), special: new Set(), selectedDraws: new Set() }]));
+const states = Object.fromEntries(Object.keys(GAMES).map(id => [id, { main: new Set(), special: new Set(), selectedDraws: new Set(), interval: 30 }]));
 let gameId = 'lotto';
 let snapshot = null;
 let resultLines = [];
 let loading = false;
 let networkFailed = false;
 let toastTimer;
+let refreshTimer;
+let activeRequest;
 
 function element(tag, className, text) {
   const node = document.createElement(tag);
@@ -29,8 +33,10 @@ function safeWrite(key, value) {
 function restorePreferences() {
   const saved = safeRead(STORAGE_KEY);
   if (!saved) return;
-  if (GAMES[saved.gameId]) gameId = saved.gameId;
+  if (Object.hasOwn(GAMES, saved.gameId)) gameId = saved.gameId;
   for (const [id, state] of Object.entries(states)) {
+    const seconds = saved.intervals?.[id];
+    if ([0, 30, 60, 120, 300].includes(seconds)) state.interval = seconds;
     for (const [key, max] of [['main', GAMES[id].max], ['special', GAMES[id].specialMax]]) {
       const values = saved.exclusions?.[id]?.[key];
       if (Array.isArray(values)) state[key] = new Set(values.filter(n => Number.isInteger(n) && n >= 1 && n <= max));
@@ -43,6 +49,7 @@ function restorePreferences() {
 function savePreferences() {
   safeWrite(STORAGE_KEY, {
     gameId, lineCount: Number($('line-count').value), uniqueLines: $('unique-lines').checked,
+    intervals: Object.fromEntries(Object.entries(states).map(([id, state]) => [id, state.interval])),
     exclusions: Object.fromEntries(Object.entries(states).map(([id, state]) => [id, { main: [...state.main], special: [...state.special] }])),
   });
 }
@@ -76,6 +83,7 @@ function updateExclusions() {
 
 function renderGrids() {
   const game = GAMES[gameId];
+  $('refresh-interval').value = states[gameId].interval;
   document.querySelector('.game-note').hidden = gameId !== 'lotto';
   const container = $('grids-container');
   container.replaceChildren();
@@ -147,11 +155,15 @@ function mergeSnapshot(data, previous) {
   for (const id of Object.keys(GAMES)) {
     const entry = data.games?.[id];
     const draws = entry?.draws;
-    if (Array.isArray(draws) && draws.length === 3 && draws.every(draw => validDraw(id, draw)) && new Set(draws.map(draw => draw.id)).size === 3) {
-      games[id] = entry;
+    if (usableHistory(id, draws)) {
+      const saved = previous?.games?.[id];
+      // An earlier Pages deployment can still be cached after a live response.
+      const keep = usableHistory(id, saved?.draws) && Number(saved.draws[0].id) > Number(draws[0].id);
+      games[id] = keep ? saved : entry;
+      if (keep) delete updateErrors[id];
       validGames++;
     } else {
-      if (previous?.games?.[id]) games[id] = previous.games[id];
+      if (usableHistory(id, previous?.games?.[id]?.draws)) games[id] = previous.games[id];
       updateErrors[id] = 'Dữ liệu tải về chưa đầy đủ. Đang giữ bản đã lưu.';
     }
   }
@@ -168,74 +180,147 @@ function selectionChanged() {
 }
 
 function renderRecent() {
-  const gameData = snapshot?.games?.[gameId];
   const draws = currentDraws();
   const selected = states[gameId].selectedDraws;
   for (const id of selected) if (!draws.some(draw => draw.id === id)) selected.delete(id);
   $('recent-draws').replaceChildren();
-  for (const draw of draws) {
+  for (const [index, draw] of draws.entries()) {
+    const hour = drawHour(gameId, draws, index);
     const card = element('label', 'draw-card');
     const input = element('input');
     input.type = 'checkbox';
     input.value = draw.id;
     input.checked = selected.has(draw.id);
-    input.setAttribute('aria-label', `Chọn kỳ ${draw.id}, ngày ${drawDate(draw.date)}`);
+    input.setAttribute('aria-label', `Chọn kỳ ${draw.id}, ${hour} ngày ${drawDate(draw.date)}`);
     input.addEventListener('change', () => {
       input.checked ? selected.add(draw.id) : selected.delete(draw.id);
       selectionChanged();
     });
     const content = element('span', 'draw-card-content');
     const meta = element('span', 'draw-meta');
-    meta.append(element('strong', '', `Kỳ #${draw.id}`), element('span', '', drawDate(draw.date)));
+    meta.append(element('strong', '', `Kỳ #${draw.id}`), element('span', '', `${hour} · ${drawDate(draw.date)}`));
     const balls = element('span', 'draw-balls');
     addBalls(balls, draw.main, draw.special, gameId === 'power');
     content.append(meta, balls);
     card.append(input, content);
     $('recent-draws').append(card);
   }
-  const fetchedAt = new Date(gameData?.fetchedAt);
-  const hasTimestamp = Number.isFinite(fetchedAt.getTime());
-  const stale = !hasTimestamp || Date.now() - fetchedAt.getTime() > 26 * 60 * 60 * 1000;
+  renderTiming();
+  selectionChanged();
+}
+
+function renderTiming() {
+  const gameData = snapshot?.games?.[gameId];
+  const draws = currentDraws();
+  const { latest, next } = drawWindow(gameId);
+  const pending = !isCurrent(gameId, draws);
+  $('draw-schedule').replaceChildren(
+    element('strong', '', pending ? `Kỳ đang chờ · ${slotLabel(latest)}` : `Kỳ tiếp theo · ${slotLabel(next)}`),
+    element('span', '', `${SCHEDULE[gameId].label} (giờ Việt Nam)`)
+  );
   const sourceError = Boolean(snapshot?.updateErrors?.[gameId]);
   const status = $('recent-status');
-  status.classList.toggle('error', (!draws.length && !loading) || (draws.length > 0 && (stale || networkFailed || sourceError)));
+  status.classList.toggle('error', (!draws.length && !loading) || networkFailed || sourceError);
+  status.classList.toggle('pending', pending && draws.length > 0 && !networkFailed && !sourceError);
   if (!draws.length) status.textContent = loading ? 'Đang tải kết quả…' : 'Chưa tải được kết quả. Bạn vẫn có thể chọn số loại trừ thủ công.';
   else if (networkFailed) status.textContent = 'Đang dùng bản đã lưu. Chưa kết nối được để kiểm tra dữ liệu mới.';
-  else if (sourceError || stale) status.textContent = 'Dữ liệu có thể chưa mới nhất. Hãy kiểm tra ngày mở thưởng trước khi chọn.';
-  else status.textContent = `${draws.length} kỳ gần nhất đã có trong dữ liệu · Chọn 1–3 kỳ để loại trừ.`;
+  else if (pending) status.textContent = 'Đang chờ đủ kết quả kỳ mới. Bên dưới là ba kỳ trước.';
+  else if (sourceError) status.textContent = 'Chưa kiểm tra lại được nguồn. Đang hiển thị kết quả đã lưu.';
+  else status.textContent = 'Đã có kỳ mới nhất. Chọn 1–3 kỳ để loại trừ.';
   $('source-note').replaceChildren();
   if (draws.length) {
     const sourceName = gameData?.source === 'XSMN.net' ? 'XSMN.net' : 'Vietlott';
     const link = sourceLink(gameData?.sourceUrl, `Nguồn: ${sourceName}`);
     if (link) $('source-note').append(link);
-    if (hasTimestamp) $('source-note').append(document.createTextNode(` · Kiểm tra ${new Intl.DateTimeFormat('vi-VN', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Asia/Ho_Chi_Minh' }).format(fetchedAt)} (giờ VN).`));
-    if (sourceName !== 'Vietlott') $('source-note').append(document.createTextNode(' Nguồn dự phòng khi Vietlott không truy cập được.'));
+    const received = Date.parse(draws[0].firstSeenAt);
+    const delay = received - drawTimestamp(gameId, draws);
+    const checked = Date.parse(gameData.fetchedAt);
+    if (delay >= 0) {
+      const minutes = Math.floor(delay / 60000);
+      const by = gameData.direct ? 'Thiết bị nhận' : 'Goodluck ghi nhận';
+      $('source-note').append(document.createTextNode(` · ${by} kỳ #${draws[0].id} sau ${minutes} phút ${Math.floor(delay / 1000) % 60} giây kể từ giờ quay.`));
+    } else if (Number.isFinite(checked)) {
+      const time = new Intl.DateTimeFormat('vi-VN', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Asia/Ho_Chi_Minh' }).format(checked);
+      $('source-note').append(document.createTextNode(` · Kiểm tra ${time} (giờ VN).`));
+    }
     if (gameId === 'power') $('source-note').append(document.createTextNode(' Bóng vàng là số Power; chỉ 6 số chính được thêm vào loại trừ.'));
   }
-  selectionChanged();
+}
+
+function planRefresh() {
+  clearTimeout(refreshTimer);
+  if (document.hidden || loading) return;
+  const now = Date.now();
+  const { next } = drawWindow(gameId, now);
+  const seconds = states[gameId].interval;
+  const waiting = !isCurrent(gameId, currentDraws(), now);
+  const delay = waiting && seconds ? Math.min(next - now, seconds * 1000) : next - now;
+  refreshTimer = setTimeout(() => {
+    if (seconds) loadResults();
+    else { renderTiming(); planRefresh(); }
+  }, Math.max(50, delay));
 }
 
 async function loadResults() {
-  if (loading) return;
+  const key = gameId;
+  if (activeRequest?.key === key) return;
+  clearTimeout(refreshTimer);
+  activeRequest?.abort();
+  const request = new AbortController();
+  request.key = key;
+  activeRequest = request;
+  const timeout = setTimeout(() => request.abort(), 12000);
   loading = true;
   $('retry-results').disabled = true;
   $('retry-results').setAttribute('aria-busy', 'true');
-  renderRecent();
+  renderTiming();
+  const prior = currentDraws();
+  const start = snapshot;
+  let candidate = start;
+  let loaded = false;
   try {
-    const response = await fetch(`./data/results.json?t=${Date.now()}`, { cache: 'no-store', signal: AbortSignal.timeout(12000) });
-    if (!response.ok) throw new Error('Fetch failed');
-    const data = await response.json();
-    if (!data?.games) throw new Error('Invalid data');
-    snapshot = mergeSnapshot(data, snapshot);
-    safeWrite(DATA_KEY, snapshot);
-    networkFailed = false;
-  } catch {
-    networkFailed = true;
+    // Poll the public feed only for the active game and only while a draw is due.
+    const live = previous => readLive(key, previous, request.signal).catch(() => null);
+    const checkLive = usableHistory(key, prior) && !isCurrent(key, prior);
+    const direct = checkLive ? live(start.games[key]) : null;
+    try {
+      const response = await fetch(`./data/results.json?t=${Date.now()}`, { cache: 'no-store', signal: request.signal });
+      if (response.ok) {
+        candidate = mergeSnapshot(await response.json(), start);
+        loaded = true;
+      }
+    } catch { /* A live result can still advance an intact cached history. */ }
+    const previous = candidate?.games?.[key];
+    if (usableHistory(key, previous?.draws) && !isCurrent(key, previous.draws)) {
+      const entry = await (direct && previous.draws[0].id === prior[0].id ? direct : live(previous));
+      if (entry) {
+        candidate = { ...candidate, games: { ...candidate.games, [key]: { ...entry, direct: true } },
+          updateErrors: { ...candidate.updateErrors } };
+        delete candidate.updateErrors[key];
+        loaded = true;
+      }
+    }
+    if (activeRequest !== request) return;
+    networkFailed = !loaded;
+    if (loaded) {
+      snapshot = candidate;
+      safeWrite(DATA_KEY, snapshot);
+    }
   } finally {
-    loading = false;
-    $('retry-results').disabled = false;
-    $('retry-results').removeAttribute('aria-busy');
-    renderRecent();
+    clearTimeout(timeout);
+    if (activeRequest === request) {
+      activeRequest = null;
+      loading = false;
+      $('retry-results').disabled = false;
+      $('retry-results').removeAttribute('aria-busy');
+      const draws = currentDraws();
+      if (JSON.stringify(prior) !== JSON.stringify(draws)) renderRecent();
+      else renderTiming();
+      if (prior.length && Number(draws[0]?.id) > Number(prior[0].id)) {
+        notify(`Đã cập nhật ${GAMES[key].label} kỳ #${draws[0].id}.`);
+      }
+      planRefresh();
+    }
   }
 }
 
@@ -244,7 +329,21 @@ $('lottery-type').addEventListener('change', event => {
   hideResults();
   renderGrids();
   renderRecent();
+  loadResults();
 });
+$('refresh-interval').addEventListener('change', event => {
+  states[gameId].interval = Number(event.target.value);
+  savePreferences();
+  planRefresh();
+});
+function resume() {
+  if (document.hidden) { clearTimeout(refreshTimer); return; }
+  if (states[gameId].interval) loadResults();
+  else { renderTiming(); planRefresh(); }
+}
+document.addEventListener('visibilitychange', resume);
+window.addEventListener('online', resume);
+window.addEventListener('pageshow', event => { if (event.persisted) resume(); });
 for (const id of ['line-count', 'unique-lines']) $(id).addEventListener('change', () => { hideResults(); savePreferences(); });
 $('clear-exclusions').addEventListener('click', () => {
   states[gameId].main.clear();
@@ -308,7 +407,10 @@ $('copy-results').addEventListener('click', async () => {
 
 restorePreferences();
 $('lottery-type').value = gameId;
-snapshot = safeRead(DATA_KEY);
+const cached = safeRead(DATA_KEY);
+if (cached?.games) {
+  try { snapshot = mergeSnapshot(cached, null); } catch { /* Rebuild invalid cache from the server. */ }
+}
 renderGrids();
 renderRecent();
 loadResults();

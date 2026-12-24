@@ -1,17 +1,16 @@
 import { readFile, mkdir, writeFile, rename } from 'node:fs/promises';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { setTimeout as sleep } from 'node:timers/promises';
+import { drawWindow, drawTimestamp, isCurrent } from '../schedule.mjs';
+import { readLive, SECONDARY_URLS } from '../live.mjs';
+export { SECONDARY_URLS };
 
 const BASE = 'https://vietlott.vn/vi/trung-thuong/ket-qua-trung-thuong/';
 export const GAMES = {
   lotto: { label: 'Lotto 5/35', route: '535', count: 5, max: 35, specialMax: 12, maxAgeDays: 3 },
   mega: { label: 'Mega 6/45', route: '645', count: 6, max: 45, specialMax: null, maxAgeDays: 8 },
   power: { label: 'Power 6/55', route: '655', count: 6, max: 55, specialMax: 55, maxAgeDays: 8 },
-};
-export const SECONDARY_URLS = {
-  lotto: 'https://www.xsmn.net/kqxslotto535',
-  mega: 'https://www.xsmn.net/kqxsmega',
-  power: 'https://www.xsmn.net/kqxspower',
 };
 
 const text = (html) => html.replace(/<[^>]*>/g, '').replace(/&nbsp;|&#160;/g, ' ').trim();
@@ -69,7 +68,8 @@ export function validateDraws(draws, key, now = new Date()) {
       throw new Error('Draw history has missing or out-of-order draws');
     }
     const endOfDrawDay = new Date(`${draws[i].date}T23:59:59+07:00`);
-    if (new Date(`${draws[i].date}T00:00:00+07:00`) > now) throw new Error('Future draw date');
+    if (drawTimestamp(key, draws, i) > now) throw new Error('Future draw session');
+    if (i && drawTimestamp(key, draws, i) >= drawTimestamp(key, draws, i - 1)) throw new Error('Overlapping draw sessions');
     if (i === 0 && now - endOfDrawDay > GAMES[key].maxAgeDays * 86400000) {
       throw new Error('Upstream results are too old to treat as current');
     }
@@ -123,7 +123,7 @@ export function parseSecondary(html, key, now = new Date()) {
         return Number(value);
       });
     const [, hour, day, month, year] = date;
-    if (!['13', '18', '21'].includes(hour)) throw new Error('Unexpected publisher draw time');
+    if (key === 'lotto' ? !['13', '21'].includes(hour) : hour !== '18') throw new Error('Unexpected publisher draw time');
     const draw = makeDraw(key, id.padStart(5, '0'), `${day.padStart(2, '0')}/${month.padStart(2, '0')}/${year}`, numbers);
     const href = header.match(/<h2\b[^>]*>\s*<a\b[^>]*href=["']([^"']+)["']/i)?.[1];
     const link = href ? new URL(href, sourceUrl) : new URL(sourceUrl);
@@ -142,14 +142,17 @@ export async function fetchHtml(url) {
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
       const response = await fetch(url, {
-        signal: AbortSignal.timeout(20000),
+        signal: AbortSignal.timeout(8000),
         headers: { 'User-Agent': 'Goodluck-results/1.0 (+https://github.com/Thanhau1105/goodluck)', Accept: 'text/html' },
       });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      if (!response.ok) throw Object.assign(new Error(`HTTP ${response.status}`), { status: response.status });
       const html = await response.text();
       if (html.length > 2000000) throw new Error('Unexpected source response size');
       return html;
-    } catch (error) { lastError = error; }
+    } catch (error) {
+      if ([403, 429].includes(error.status)) throw error;
+      lastError = error;
+    }
   }
   throw lastError;
 }
@@ -160,6 +163,7 @@ async function getOfficialLatest(key, fetchPage, now) {
   try {
     return { draws: parseHistory(await fetchPage(sourceUrl), key, now), source: 'Vietlott', sourceUrl };
   } catch (historyError) {
+    if ([403, 429].includes(historyError.status)) throw historyError;
     console.warn(`${game.label}: history unavailable (${historyError.message}); trying official detail pages`);
     const draws = [];
     let url = `${BASE}${game.route}`;
@@ -187,28 +191,39 @@ async function getLatest(key, fetchPage, now, savedDraws = []) {
     }
     return result;
   };
+  let official, failure;
   try {
-    return ensureConsistency(await getOfficialLatest(key, fetchPage, now));
-  } catch (officialError) {
-    console.warn(`${GAMES[key].label}: official source unavailable (${officialError.message}); trying XSMN.net`);
-    try {
-      const sourceUrl = SECONDARY_URLS[key];
-      return ensureConsistency({ draws: parseSecondary(await fetchPage(sourceUrl), key, now), source: 'XSMN.net', sourceUrl });
-    } catch (secondaryError) {
-      throw new Error(`Vietlott: ${officialError.message}; XSMN.net: ${secondaryError.message}`);
-    }
+    official = ensureConsistency(await getOfficialLatest(key, fetchPage, now));
+    if (isCurrent(key, official.draws, now)) return official;
+  } catch (error) { failure = error; }
+  try {
+    const sourceUrl = SECONDARY_URLS[key];
+    const other = ensureConsistency({ draws: parseSecondary(await fetchPage(sourceUrl), key, now), source: 'XSMN.net', sourceUrl });
+    if (!official || Number(other.draws[0].id) > Number(official.draws[0].id)) return other;
+    return official;
+  } catch (secondaryError) {
+    if (official) return official;
+    throw new Error(`Vietlott: ${failure.message}; XSMN.net: ${secondaryError.message}`);
   }
 }
 
-export async function updateResults(previous = {}, { fetchPage = fetchHtml, now = new Date() } = {}) {
+export async function updateResults(previous = {}, { fetchPage = fetchHtml, now = new Date(), keys = Object.keys(GAMES), clock = () => now } = {}) {
   const timestamp = now.toISOString();
   const games = { ...previous.games };
-  const updateErrors = {};
+  const updateErrors = { ...previous.updateErrors };
   let successes = 0;
-  await Promise.all(Object.keys(GAMES).map(async (key) => {
+  await Promise.all(keys.map(async (key) => {
+    delete updateErrors[key];
     try {
       const { draws, source, sourceUrl } = await getLatest(key, fetchPage, now, games[key]?.draws);
-      games[key] = { label: GAMES[key].label, source, sourceUrl, fetchedAt: timestamp, draws };
+      const fetchedAt = clock().toISOString();
+      const prior = games[key]?.draws || [];
+      for (const draw of draws) {
+        const known = prior.find(item => item.id === draw.id);
+        if (known?.firstSeenAt) draw.firstSeenAt = known.firstSeenAt;
+        else if (prior.length && Number(draw.id) > Number(prior[0].id)) draw.firstSeenAt = fetchedAt;
+      }
+      games[key] = { label: GAMES[key].label, source, sourceUrl, fetchedAt, draws };
       successes++;
     } catch (error) {
       // Do not change fetchedAt or replace a good snapshot on a failed request.
@@ -219,19 +234,79 @@ export async function updateResults(previous = {}, { fetchPage = fetchHtml, now 
     lastAttemptAt: timestamp, updateErrors, games };
 }
 
+// Pre-warmed jobs start at :56. Recompute the due games using the runner's
+// actual clock so a delayed trigger (even across midnight) can catch up.
+export async function scheduledResults(previous, {
+  clock = () => new Date(), wait = sleep, refresh = updateResults, live = readLive,
+} = {}) {
+  const minute = 60_000;
+  const start = clock().getTime();
+  const pending = new Map();
+  for (const key of Object.keys(GAMES)) {
+    const { latest, next } = drawWindow(key, start);
+    const target = next - start <= 4 * minute ? next : latest;
+    if (drawTimestamp(key, previous.games?.[key]?.draws) !== target || previous.updateErrors?.[key]) {
+      pending.set(key, target);
+    }
+  }
+  let result = previous;
+  const lastHistory = new Map();
+  while (pending.size) {
+    const now = clock();
+    const due = [...pending.keys()].filter(key => now >= pending.get(key));
+    const history = [];
+    for (const key of due) {
+      const current = result.games?.[key];
+      if (current && !isCurrent(key, current.draws, now)) {
+        // A live response may be empty, in progress, or disabled for a game.
+        const entry = await live(key, current, AbortSignal.timeout(6000)).catch(() => null);
+        if (entry) {
+          result = { ...result, updatedAt: entry.fetchedAt, lastAttemptAt: entry.fetchedAt,
+            games: { ...result.games, [key]: entry }, updateErrors: { ...result.updateErrors } };
+          delete result.updateErrors[key];
+          pending.delete(key);
+          continue;
+        }
+      }
+      // Recheck both full history sources at a lower frequency than the live feed.
+      if (!lastHistory.has(key) || now - lastHistory.get(key) >= 5 * minute) {
+        history.push(key);
+        lastHistory.set(key, now);
+      }
+    }
+    if (history.length) result = await refresh(result, { keys: history, now: clock(), clock });
+    for (const [key, target] of pending) {
+      const deadline = target + (key === 'lotto' ? 15 : 33) * minute;
+      if (drawTimestamp(key, result.games?.[key]?.draws) === target || clock() >= deadline) pending.delete(key);
+    }
+    if (pending.size) await wait(minute);
+  }
+  return result;
+}
+
 async function main() {
   const target = resolve(dirname(fileURLToPath(import.meta.url)), '../data/results.json');
   let previous = {};
   try { previous = JSON.parse(await readFile(target, 'utf8')); }
   catch (error) { if (error.code !== 'ENOENT') throw error; }
-  const result = await updateResults(previous);
+  const scheduled = process.env.SCHEDULED === 'true';
+  const game = process.env.GAME || 'all';
+  if (game !== 'all' && !Object.hasOwn(GAMES, game)) throw new Error('Unknown game');
+  const keys = game === 'all' ? Object.keys(GAMES) : [game];
+  const result = scheduled ? await scheduledResults(previous)
+    : await updateResults(previous, { keys, clock: () => new Date() });
+  if (result === previous) {
+    console.log('All scheduled results are already current.');
+    return;
+  }
   await mkdir(dirname(target), { recursive: true });
   await writeFile(`${target}.tmp`, `${JSON.stringify(result, null, 2)}\n`, 'utf8');
   await rename(`${target}.tmp`, target);
   for (const [key, game] of Object.entries(result.games)) {
-    console.log(`${GAMES[key].label}: #${game.draws[0].id}; checked ${game.fetchedAt}`);
+    const ready = isCurrent(key, game.draws);
+    console.log(`${GAMES[key].label}: #${game.draws[0].id}; checked ${game.fetchedAt}; ${ready ? 'current' : 'waiting for next result'}`);
   }
-  if (Object.keys(result.updateErrors).length) {
+  if (keys.some(key => result.updateErrors[key])) {
     console.error('Refresh errors; previous valid snapshots retained:', result.updateErrors);
     // The workflow still publishes successful games / retained snapshots, then marks the run failed.
     process.exitCode = 1;

@@ -13,19 +13,33 @@ Trang tạo bộ số ngẫu nhiên cho **Lotto 5/35**, **Mega 6/45** và **Powe
 
 Tên “Max 3D Pro” trong phiên bản cũ không khớp với thể lệ 5 số 1–35 và 1 số phụ 1–12. Phiên bản này sửa thành **Lotto 5/35**, để kết quả và cách loại trừ khớp đúng sản phẩm Vietlott.
 
-## Dữ liệu chính thức và cập nhật
+## Lịch quay và thời gian cập nhật
 
-Nguồn ưu tiên là lịch sử chính thức của Vietlott:
+| Hình thức | Giờ Việt Nam | Ngày quay |
+| --- | --- | --- |
+| [Lotto 5/35](https://vietlott.vn/vi/tin-tuc/tin-hoat-dong/20235-thong-bao-chinh-thuc-phat-hanh-san-pham-xo-so-tu-chon-lotto-535/) | 13h và 21h | Hằng ngày |
+| [Power 6/55](https://vietlott.vn/vi/trung-thuong/ket-qua-trung-thuong/655) | 18h | Thứ Ba, thứ Năm, thứ Bảy |
+| [Mega 6/45](https://vietlott.vn/vi/trung-thuong/ket-qua-trung-thuong/645) | 18h | Thứ Tư, thứ Sáu, Chủ nhật |
+
+Trong **Ba kỳ gần nhất**, mục **Tự kiểm tra khi chờ kết quả** lưu riêng trên thiết bị theo từng hình thức. Có thể chọn 30 giây (mặc định), 1, 2, 5 phút hoặc tắt. **Kiểm tra ngay** luôn hoạt động. Khi bật tự kiểm tra, trang kiểm tra lúc đến giờ quay, khi trở lại trang và khi có mạng trở lại. Trang dừng kiểm tra định kỳ khi đã có kết quả hoặc khi bị ẩn. Việc tự cập nhật không thay đổi dãy vừa quay hay số đã loại trừ.
+
+Giờ quay là giờ **bắt đầu**. Từ kỳ mới đầu tiên sau khi nâng cấp, hệ thống lưu thời điểm phát hiện đủ bộ số (`firstSeenAt`). Độ trễ trên giao diện tính từ giờ bắt đầu đến khi Goodluck hoặc thiết bị nhận được kết quả. Thời điểm này có thể muộn hơn lúc nguồn đăng. Với kỳ cũ chưa có mốc này, trang hiển thị giờ kiểm tra dữ liệu.
+
+## Nguồn dữ liệu
+
+Các trang lịch sử chính thức của Vietlott dùng để lấy ba kỳ gần nhất gồm
 
 - [Lotto 5/35](https://vietlott.vn/vi/trung-thuong/ket-qua-trung-thuong/winning-number-535)
 - [Mega 6/45](https://vietlott.vn/vi/trung-thuong/ket-qua-trung-thuong/winning-number-645)
 - [Power 6/55](https://vietlott.vn/vi/trung-thuong/ket-qua-trung-thuong/winning-number-655)
 
-Vietlott có thể chặn địa chỉ IP của GitHub Actions. Khi đó chương trình dùng nguồn dự phòng XSMN.net: [Lotto](https://www.xsmn.net/kqxslotto535), [Mega](https://www.xsmn.net/kqxsmega), [Power](https://www.xsmn.net/kqxspower). Nguồn thực tế được ghi rõ cho từng hình thức trên giao diện; không gắn nhãn nguồn dự phòng thành dữ liệu lấy trực tiếp từ Vietlott.
+Khi chờ kỳ mới, trang và trình cập nhật nền có thể lấy dữ liệu trực tiếp từ XSMN.net cho [Lotto](https://www.xsmn.net/kqxslotto535), [Mega](https://www.xsmn.net/kqxsmega) và [Power](https://www.xsmn.net/kqxspower). Chỉ ghép kỳ hoàn tất, đúng phiên, đủ số hợp lệ và nối tiếp lịch sử theo đúng mã kỳ. Nếu còn thiếu nhiều kỳ, trang chờ lịch sử đầy đủ. Trình duyệt chỉ gửi yêu cầu dữ liệu công khai cho loại đang xem, không gửi số đã chọn.
 
-`scripts/update-results.mjs` lấy ba kỳ hoàn tất gần nhất cho từng hình thức, kiểm tra ngày/kỳ/số và lưu vào `data/results.json`. Nếu trang lịch sử không dùng được, chương trình thử trang chi tiết chính thức và liên kết kỳ trước, rồi đến nguồn dự phòng. Nếu các nguồn đều lỗi hoặc dữ liệu không hợp lệ, chương trình giữ nguyên bộ số và thời điểm kiểm tra thành công trước đó; giao diện hiện cảnh báo. Thời điểm trong giao diện dùng giờ Việt Nam. Giao diện ghi ngày và mã kỳ, không tự suy đoán giờ phiên quay.
+`scripts/update-results.mjs` kiểm tra ngày, mã kỳ và số trước khi lưu ba kỳ vào `data/results.json`. Lịch sử ưu tiên Vietlott, có trang chi tiết và lịch sử XSMN.net dự phòng khi Vietlott bị chặn, chưa cập nhật hoặc không truy cập được. Khi bảng Vietlott chỉ có ngày, trình đọc phân biệt hai phiên Lotto theo thứ tự của ba kỳ liên tiếp cùng lịch chuẩn. Trang giữ bản hợp lệ nếu dữ liệu mới bị thiếu, lỗi hoặc cũ hơn. Khi chưa nhận được kỳ đến hạn, trang báo đang chờ.
 
-Workflow **Refresh lottery results** chạy hằng ngày theo giờ Việt Nam: 13:10, 13:35, 18:45, 21:10 và 21:35. Có thể chạy ngay trong tab **Actions → Refresh lottery results → Run workflow** của GitHub. Nút tải lại trên website lấy bản JSON đã được máy chủ cập nhật; nó không trực tiếp kích hoạt thu thập từ Vietlott.
+## Cập nhật nền
+
+Workflow **Refresh lottery results** được hẹn khởi động trước 4 phút. Trình cập nhật chờ đến giờ quay và kiểm tra khoảng mỗi phút đến khi có đủ kết quả, tối đa đến phút 15 cho Lotto hoặc phút 33 cho Mega và Power. Các lượt dự phòng ở phút 13, 42 của giờ quay, phút 42 của giờ tiếp theo và 6h42 sáng kiểm tra bù kỳ còn thiếu. Lượt chạy muộn tự tính lại kỳ cần lấy theo giờ Việt Nam. Khi dữ liệu đã đủ, hệ thống bỏ qua các lần lấy lại và triển khai thừa. Có thể chạy thủ công một loại hoặc tất cả tại **Actions → Refresh lottery results → Run workflow**.
 
 Đây là GitHub Pages với dữ liệu được cập nhật bằng GitHub Actions, không cần backend thường trực. Kho công khai sử dụng hạ tầng miễn phí. Lịch Actions có thể chạy trễ; [GitHub cũng có thể vô hiệu lịch sau 60 ngày kho công khai không có hoạt động](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule). Khi đó bật lại workflow trong tab Actions. Việc thay đổi HTML của Vietlott có thể cần cập nhật bộ phân tích; dữ liệu cũ không được đánh dấu thành mới khi lỗi.
 
@@ -39,7 +53,7 @@ npm run update-results
 python -m http.server 4173
 ```
 
-Mở http://localhost:4173. Website dùng module JavaScript nên nên chạy qua HTTP, không mở trực tiếp `index.html` bằng `file://`.
+Mở http://localhost:4173. Các module JavaScript của trang cần chạy qua HTTP.
 
 ## Triển khai
 
