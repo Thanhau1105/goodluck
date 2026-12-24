@@ -1,419 +1,80 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-select=no">
-    <title>Thử Vận May</title>
-    <style>
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #f4f6f9;
-            margin: 0;
-            padding: 10px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
-        .container {
-            background-color: white;
-            padding: 15px;
-            border-radius: 15px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
-            max-width: 600px;
-            width: 100%;
-            box-sizing: border-box;
-        }
-        h2 {
-            text-align: center;
-            color: #d32f2f;
-            margin: 0 0 12px 0;
-            font-size: 20px;
-        }
-        .config-row {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 12px;
-        }
-        .form-group {
-            flex: 1;
-        }
-        label {
-            display: block;
-            font-weight: bold;
-            margin-bottom: 5px;
-            color: #333;
-            font-size: 13px;
-        }
-        select, button {
-            width: 100%;
-            padding: 8px 10px;
-            border: 1px solid #ccc;
-            border-radius: 8px;
-            box-sizing: border-box;
-            font-size: 14px;
-        }
-        button {
-            background-color: #d32f2f;
-            color: white;
-            border: none;
-            font-weight: bold;
-            cursor: pointer;
-            margin-top: 5px;
-        }
-        button:hover {
-            background-color: #b71c1c;
-        }
-        
-        .exclude-container-flex {
-            display: flex;
-            gap: 10px;
-            margin-top: 5px;
-        }
-        .exclude-panel {
-            background-color: #f9f9f9;
-            border: 1px solid #eee;
-            border-radius: 8px;
-            padding: 8px;
-            box-sizing: border-box;
-        }
-        .panel-main {
-            width: 70%;
-        }
-        .panel-special {
-            width: 30%;
-        }
-        
-        .exclude-title {
-            font-weight: bold;
-            text-align: center;
-            margin-bottom: 6px;
-            color: #555;
-            font-size: 11px;
-        }
-
-        .number-grid {
-            display: grid;
-            gap: 5px;
-        }
-        .grid-col-5 { grid-template-columns: repeat(5, 1fr); } 
-        .grid-col-2 { grid-template-columns: repeat(2, 1fr); } 
-        .grid-col-8 { grid-template-columns: repeat(8, 1fr); } 
-
-        .grid-number {
-            width: 100%;
-            aspect-ratio: 1;
-            background-color: white;
-            border: 1px solid #ddd;
-            border-radius: 5px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: bold;
-            font-size: 13px;
-            cursor: pointer;
-            user-select: none;
-        }
-        .grid-number:hover {
-            background-color: #f0f0f0;
-        }
-        .grid-number.selected-exclude {
-            background-color: #d32f2f;
-            color: white;
-            border-color: #d32f2f;
-        }
-        .grid-number.selected-special-exclude {
-            background-color: #f57f17;
-            color: white;
-            border-color: #f57f17;
-        }
-
-        /* --- SỬA LỖI ĐỂ KHÔNG BỊ XUỐNG DÒNG TRÊN ĐIỆN THOẠI --- */
-        .result-container {
-            margin-top: 15px;
-            padding-top: 15px;
-            border-top: 2px dashed #eee;
-        }
-        .result-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 10px;
-            padding: 8px;
-            background-color: #fdfdfd;
-            border: 1px solid #f0f0f0;
-            border-radius: 8px;
-            box-sizing: border-box;
-        }
-        .result-label {
-            font-weight: bold;
-            color: #555;
-            font-size: 13px;
-            white-space: nowrap;
-            margin-right: 5px;
-        }
-        .balls-flex {
-            display: flex;
-            gap: 6px;
-            flex-wrap: nowrap; /* Ép buộc KHÔNG ĐƯỢC XUỐNG HÀNG */
-            justify-content: flex-end;
-            flex: 1;
-        }
-        .ball {
-            width: 32px; /* Thu nhỏ đường kính bóng một chút để vừa khít màn hình nhỏ */
-            height: 32px;
-            background: radial-gradient(circle at 30% 30%, #ff5252, #c62828);
-            color: white;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: bold;
-            font-size: 13px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.12);
-            flex-shrink: 0; /* Không cho phép bóng bị bóp méo hình dạng */
-        }
-        .ball.special {
-            background: radial-gradient(circle at 30% 30%, #ffeb3b, #f57f17);
-            color: #333;
-        }
-    </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f8f7f4">
+  <meta name="description" content="Tạo bộ số ngẫu nhiên cho Lotto 5/35, Mega 6/45 và Power 6/55. Chọn số loại trừ hoặc dùng kết quả ba kỳ gần nhất, không cần đăng nhập.">
+  <title>Goodluck — Thử vận may</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='20' fill='%23c83935'/%3E%3Cpath d='M32 12l5.5 14.5L52 32l-14.5 5.5L32 52l-5.5-14.5L12 32l14.5-5.5z' fill='white'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.mjs"></script>
 </head>
 <body>
-
-<div class="container">
-    <h2>Thử Vận May</h2>
-    
-    <div class="config-row">
-        <div class="form-group">
-            <label for="lottery-type">Hình thức xs:</label>
-            <select id="lottery-type" onchange="renderGrids()">
-                <option value="max3dpro">Max 3D Pro (1-12 + 1-35)</option>
-                <option value="mega">Mega 6/45 (Chọn 6 số)</option>
-                <option value="power">Power 6/55 (Chọn 6 số)</option>
-            </select>
-        </div>
-        <div class="form-group" style="max-width: 110px;">
-            <label for="line-count">Số lượng dãy:</label>
-            <select id="line-count">
-                <option value="1">1 Dãy</option>
-                <option value="2">2 Dãy</option>
-                <option value="3">3 Dãy</option>
-                <option value="4">4 Dãy</option>
-                <option value="5">5 Dãy</option>
-            </select>
-        </div>
-    </div>
-
-    <label style="font-size: 13px; color: #555;">Chọn số muốn loại trừ (Bấm lại để hủy):</label>
-    <div class="exclude-container-flex" id="grids-container">
-        <!-- JS render tự động -->
-    </div>
-
-    <button onclick="generateAllLines()">Quay Số May Mắn</button>
-
-    <div class="result-container" id="result-box" style="display: none;">
-        <label style="margin-bottom: 8px; display:block;">Các bộ số may mắn dành riêng cho bạn:</label>
-        <div id="multi-results-display"></div>
-    </div>
-</div>
-
-<script>
-    let mainExcluded = new Set();    
-    let specialExcluded = new Set(); 
-
-    window.onload = renderGrids;
-
-    const formatNum = (num) => num < 10 ? '0' + num : num;
-
-    function renderGrids() {
-        const type = document.getElementById('lottery-type').value;
-        const container = document.getElementById('grids-container');
-        
-        container.innerHTML = '';
-        mainExcluded.clear();
-        specialExcluded.clear();
-        document.getElementById('result-box').style.display = 'none';
-
-        if (type === 'max3dpro') {
-            const leftPanel = document.createElement('div');
-            leftPanel.className = 'exclude-panel panel-main';
-            leftPanel.innerHTML = `<div class="exclude-title">Bảng chính (1-35)</div>`;
-            const leftGrid = document.createElement('div');
-            leftGrid.className = 'number-grid grid-col-5';
-            
-            for (let i = 1; i <= 35; i++) {
-                leftGrid.appendChild(createNumberNode(i, 'main'));
-            }
-            leftPanel.appendChild(leftGrid);
-
-            const rightPanel = document.createElement('div');
-            rightPanel.className = 'exclude-panel panel-special';
-            rightPanel.innerHTML = `<div class="exclude-title">Bảng phụ</div>`;
-            const rightGrid = document.createElement('div');
-            rightGrid.className = 'number-grid grid-col-2';
-            
-            for (let i = 1; i <= 12; i++) {
-                rightGrid.appendChild(createNumberNode(i, 'special'));
-            }
-            rightPanel.appendChild(rightGrid);
-
-            container.appendChild(leftPanel);
-            container.appendChild(rightPanel);
-        } else {
-            const maxNum = type === 'mega' ? 45 : 55;
-            const title = type === 'mega' ? 'Bảng số Mega (1-45)' : 'Bảng số Power (1-55)';
-
-            const singlePanel = document.createElement('div');
-            singlePanel.className = 'exclude-panel';
-            singlePanel.style.width = '100%';
-            singlePanel.innerHTML = `<div class="exclude-title">${title}</div>`;
-            
-            const singleGrid = document.createElement('div');
-            singleGrid.className = 'number-grid grid-col-8';
-
-            for (let i = 1; i <= maxNum; i++) {
-                singleGrid.appendChild(createNumberNode(i, 'main'));
-            }
-            singlePanel.appendChild(singleGrid);
-            container.appendChild(singlePanel);
-        }
-    }
-
-    function createNumberNode(num, gridType) {
-        const numEl = document.createElement('div');
-        numEl.className = 'grid-number';
-        numEl.textContent = formatNum(num);
-
-        numEl.onclick = function() {
-            if (gridType === 'main') {
-                if (mainExcluded.has(num)) {
-                    mainExcluded.delete(num);
-                    this.classList.remove('selected-exclude');
-                } else {
-                    mainExcluded.add(num);
-                    this.classList.add('selected-exclude');
-                }
-            } else if (gridType === 'special') {
-                if (specialExcluded.has(num)) {
-                    specialExcluded.delete(num);
-                    this.classList.remove('selected-special-exclude');
-                } else {
-                    specialExcluded.add(num);
-                    this.classList.add('selected-special-exclude');
-                }
-            }
-        };
-        return numEl;
-    }
-
-    function generateAllLines() {
-        const type = document.getElementById('lottery-type').value;
-        const lineCount = parseInt(document.getElementById('line-count').value, 10);
-        
-        // Tạo pool số khả dụng ban đầu từ những gì người dùng CHỦ ĐỘNG click chặn trên bảng
-        let globalMainPool = createPool(1, type === 'mega' ? 45 : (type === 'power' ? 55 : 35), Array.from(mainExcluded));
-        let globalSpecialPool = type === 'max3dpro' ? createPool(1, 12, Array.from(specialExcluded)) : [];
-
-        let allLinesData = [];
-
-        for (let l = 0; l < lineCount; l++) {
-            let currentLineNumbers = [];
-            let currentSpecialNumber = null;
-
-            if (type === 'max3dpro') {
-                // 1. ƯU TIÊN BỐC SỐ VÀNG TRƯỚC (1-12)
-                if (globalSpecialPool.length < 1) {
-                    alert(`Không đủ số ở Bảng phụ (1-12) để sinh tiếp dãy số thứ ${l + 1}!`);
-                    return;
-                }
-                currentSpecialNumber = pickAndRemoveRandom(globalSpecialPool);
-
-                // 2. TẠO KHU VỰC LỌC ĐỎ: Loại trừ thêm chính số vàng vừa bốc khỏi danh sách đỏ của dãy hiện tại
-                let localMainPool = globalMainPool.filter(num => num !== currentSpecialNumber);
-
-                // 3. BỐC 5 SỐ ĐỎ (1-35) TỪ DANH SÁCH ĐÃ LỌC TRÙNG
-                if (localMainPool.length < 5) {
-                    alert(`Không đủ số ở Bảng chính (1-35) để sinh tiếp dãy số thứ ${l + 1} mà không bị trùng!`);
-                    return;
-                }
-
-                for (let i = 0; i < 5; i++) {
-                    let pickedNum = pickAndRemoveRandom(localMainPool);
-                    currentLineNumbers.push(pickedNum);
-                    
-                    // Đồng thời xóa số này khỏi globalMainPool để dãy sau không bốc lại trúng số đỏ này nữa
-                    const idxInGlobal = globalMainPool.indexOf(pickedNum);
-                    if (idxInGlobal > -1) globalMainPool.splice(idxInGlobal, 1);
-                }
-            } else {
-                // Mega hoặc Power giữ nguyên cơ chế cũ
-                if (globalMainPool.length < 6) {
-                    alert(`Không đủ kho số còn lại để tạo dãy số thứ ${l + 1}!`);
-                    return;
-                }
-                for (let i = 0; i < 6; i++) {
-                    currentLineNumbers.push(pickAndRemoveRandom(globalMainPool));
-                }
-            }
-
-            currentLineNumbers.sort((a, b) => a - b);
-
-            allLinesData.push({
-                numbers: currentLineNumbers,
-                special: currentSpecialNumber
-            });
-        }
-
-        renderResults(allLinesData);
-    }
-
-    function createPool(min, max, excludeList) {
-        let pool = [];
-        for (let i = min; i <= max; i++) {
-            if (!excludeList.includes(i)) {
-                pool.push(i);
-            }
-        }
-        return pool;
-    }
-
-    function pickAndRemoveRandom(pool) {
-        const randomIndex = Math.floor(Math.random() * pool.length);
-        const selectedValue = pool[randomIndex];
-        pool.splice(randomIndex, 1);
-        return selectedValue;
-    }
-
-    function renderResults(lines) {
-        const resultBox = document.getElementById('result-box');
-        const displayContainer = document.getElementById('multi-results-display');
-        displayContainer.innerHTML = ''; 
-
-        lines.forEach((line, index) => {
-            const rowEl = document.createElement('div');
-            rowEl.className = 'result-row';
-
-            const labelChar = String.fromCharCode(65 + index);
-            rowEl.innerHTML = `<div class="result-label">Dãy ${labelChar}:</div>`;
-
-            const ballsFlex = document.createElement('div');
-            ballsFlex.className = 'balls-flex';
-
-            if (line.special !== null) {
-                ballsFlex.innerHTML += `<div class="ball special">${formatNum(line.special)}</div>`;
-            }
-
-            line.numbers.forEach(num => {
-                ballsFlex.innerHTML += `<div class="ball">${formatNum(num)}</div>`;
-            });
-
-            rowEl.appendChild(ballsFlex);
-            displayContainer.appendChild(rowEl);
-        });
-
-        resultBox.style.display = 'block';
-    }
-</script>
-
+  <div class="app-shell">
+    <header class="site-header">
+      <a class="brand" href="./" aria-label="Goodluck, trang chủ">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="m16 3 3.6 9.4L29 16l-9.4 3.6L16 29l-3.6-9.4L3 16l9.4-3.6L16 3Z" fill="currentColor"/></svg></span>
+        <span>goodluck<span class="brand-dot">.</span></span>
+      </a>
+      <span class="header-note"><span class="status-dot" aria-hidden="true"></span>Không cần đăng nhập</span>
+    </header>
+    <main>
+      <div class="intro">
+        <p class="eyebrow">MỘT CHÚT NGẪU NHIÊN, MỘT CHÚT MAY MẮN</p>
+        <h1>Hôm nay, bạn chọn số nào?</h1>
+        <p class="intro-copy">Chọn cách chơi, bỏ qua những số bạn muốn và để may mắn lên tiếng.</p>
+      </div>
+      <div class="workspace">
+        <section class="card picker-card" aria-labelledby="picker-title">
+          <div class="section-heading">
+            <div><p class="step-label">01 / BỘ SỐ CỦA BẠN</p><h2 id="picker-title">Thử vận may</h2></div>
+            <span class="heading-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="5"/><path d="M8 8h.01M16 8h.01M12 12h.01M8 16h.01M16 16h.01" stroke-width="3"/></svg></span>
+          </div>
+          <div class="config-row">
+            <div class="form-group game-select">
+              <label for="lottery-type">Hình thức xổ số</label>
+              <select id="lottery-type"><option value="lotto">Lotto 5/35</option><option value="mega">Mega 6/45</option><option value="power">Power 6/55</option></select>
+            </div>
+            <div class="form-group count-select">
+              <label for="line-count">Số dãy</label>
+              <select id="line-count"><option value="1">1 dãy</option><option value="2">2 dãy</option><option value="3">3 dãy</option><option value="4">4 dãy</option><option value="5">5 dãy</option></select>
+            </div>
+          </div>
+          <p class="game-note">Bộ 5 số từ 1–35 và 1 số phụ từ 1–12 từng được ghi là “Max 3D Pro” trên phiên bản cũ; tên đúng là Lotto 5/35.</p>
+          <label class="check-option" for="unique-lines"><input id="unique-lines" type="checkbox" checked><span>Không lặp số chính giữa các dãy</span></label>
+          <div class="exclusion-heading"><h3>Số muốn loại trừ</h3><button id="clear-exclusions" class="text-button" type="button"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 5h14M8 3h4M5 5l1 12h8l1-12M8 8v6m4-6v6" stroke-linecap="round" stroke-linejoin="round"/></svg>Xóa hết</button></div>
+          <p id="exclusion-summary" class="exclusion-summary" aria-live="polite">Chưa loại trừ số nào. Chạm vào số để chọn.</p>
+          <div id="grids-container" class="grids-container"></div>
+          <p id="form-message" class="form-message" role="status" aria-live="polite"></p>
+          <button id="generate-button" class="primary-button generate-button" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 1.4 3.6L21 8l-3.6 1.4L16 13l-1.4-3.6L11 8l3.6-1.4L16 3ZM7 12l1.9 4.1L13 18l-4.1 1.9L7 24l-1.9-4.1L1 18l4.1-1.9L7 12Z" transform="translate(1 -1) scale(.9)"/></svg>Quay số may mắn<svg class="button-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </section>
+        <aside class="side-column">
+          <section class="card history-card" aria-labelledby="history-title">
+            <div class="section-heading">
+              <div><p class="step-label">02 / THAM KHẢO KẾT QUẢ</p><h2 id="history-title">Ba kỳ gần nhất</h2></div>
+              <span class="heading-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a8 8 0 1 1 2 6M4 5v6h6M12 7v5l3 2"/></svg></span>
+            </div>
+            <p class="section-copy">Chọn từ 1 đến 3 kỳ, rồi thêm các số đã về vào danh sách loại trừ.</p>
+            <div id="recent-status" class="recent-status" role="status" aria-live="polite">Đang tải kết quả…</div>
+            <div id="recent-draws" class="recent-draws"></div>
+            <button id="retry-results" class="text-button retry-button" type="button">Tải lại kết quả</button>
+            <button id="apply-draws" class="secondary-button apply-button" type="button" disabled>Thêm vào số loại trừ</button>
+            <button id="clear-draw-selection" class="text-button clear-draw-button" type="button" disabled>Bỏ chọn các kỳ</button>
+            <p id="source-note" class="source-note"></p>
+          </section>
+          <section id="results-section" class="card results-card" aria-labelledby="results-title" hidden>
+            <div class="section-heading"><div><p class="step-label">DÀNH RIÊNG CHO BẠN</p><h2 id="results-title">Bộ số may mắn</h2></div><span class="result-sparkle" aria-hidden="true">✦</span></div>
+            <div id="results-list" class="results-list"></div>
+            <button id="copy-results" class="text-button copy-button" type="button"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M13 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/></svg>Sao chép bộ số</button>
+          </section>
+          <div class="little-note"><span aria-hidden="true">✦</span><p>Chọn số theo cách của bạn.<br>May mắn luôn là điều ngẫu nhiên.</p></div>
+        </aside>
+      </div>
+    </main>
+    <footer class="site-footer"><span class="footer-brand">goodluck.</span><p>Công cụ tạo số ngẫu nhiên, không dự đoán kết quả xổ số. Loại trừ kết quả cũ không làm tăng xác suất trúng thưởng.</p></footer>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <noscript><p class="noscript">Vui lòng bật JavaScript trong trình duyệt để chọn và quay số.</p></noscript>
 </body>
 </html>

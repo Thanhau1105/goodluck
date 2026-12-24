@@ -1,0 +1,155 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-24T15:18:33.992Z",
+  "lastAttemptAt": "2026-12-24T15:18:33.992Z",
+  "updateErrors": {},
+  "games": {
+    "power": {
+      "label": "Power 6/55",
+      "source": "Vietlott",
+      "sourceUrl": "https://vietlott.vn/vi/trung-thuong/ket-qua-trung-thuong/winning-number-655",
+      "fetchedAt": "2026-12-24T15:18:33.992Z",
+      "draws": [
+        {
+          "id": "01441",
+          "date": "2026-12-24",
+          "main": [
+            4,
+            7,
+            14,
+            19,
+            21,
+            45
+          ],
+          "special": 18,
+          "sourceUrl": "https://vietlott.vn/vi/trung-thuong/ket-qua-trung-thuong/655?id=01441&nocatche=1"
+        },
+        {
+          "id": "01440",
+          "date": "2026-12-22",
+          "main": [
+            5,
+            18,
+            19,
+            21,
+            44,
+            45
+          ],
+          "special": 34,
+          "sourceUrl": "https://vietlott.vn/vi/trung-thuong/ket-qua-trung-thuong/655?id=01440&nocatche=1"
+        },
+        {
+          "id": "01439",
+          "date": "2026-12-19",
+          "main": [
+            2,
+            6,
+            9,
+            10,
+            27,
+            51
+          ],
+          "special": 14,
+          "sourceUrl": "https://vietlott.vn/vi/trung-thuong/ket-qua-trung-thuong/655?id=01439&nocatche=1"
+        }
+      ]
+    },
+    "lotto": {
+      "label": "Lotto 5/35",
+      "source": "Vietlott",
+      "sourceUrl": "https://vietlott.vn/vi/trung-thuong/ket-qua-trung-thuong/winning-number-535",
+      "fetchedAt": "2026-12-24T15:18:33.992Z",
+      "draws": [
+        {
+          "id": "01088",
+          "date": "2026-12-24",
+          "main": [
+            1,
+            4,
+            5,
+            9,
+            20
+          ],
+          "special": 9,
+          "sourceUrl": "https://vietlott.vn/vi/trung-thuong/ket-qua-trung-thuong/535?id=01088&nocatche=1"
+        },
+        {
+          "id": "01087",
+          "date": "2026-12-24",
+          "main": [
+            4,
+            6,
+            16,
+            22,
+            33
+          ],
+          "special": 8,
+          "sourceUrl": "https://vietlott.vn/vi/trung-thuong/ket-qua-trung-thuong/535?id=01087&nocatche=1"
+        },
+        {
+          "id": "01086",
+          "date": "2026-12-23",
+          "main": [
+            1,
+            13,
+            14,
+            26,
+            31
+          ],
+          "special": 5,
+          "sourceUrl": "https://vietlott.vn/vi/trung-thuong/ket-qua-trung-thuong/535?id=01086&nocatche=1"
+        }
+      ]
+    },
+    "mega": {
+      "label": "Mega 6/45",
+      "source": "Vietlott",
+      "sourceUrl": "https://vietlott.vn/vi/trung-thuong/ket-qua-trung-thuong/winning-number-645",
+      "fetchedAt": "2026-12-24T15:18:33.992Z",
+      "draws": [
+        {
+          "id": "01605",
+          "date": "2026-12-23",
+          "main": [
+            1,
+            22,
+            23,
+            36,
+            39,
+            41
+          ],
+          "special": null,
+          "sourceUrl": "https://vietlott.vn/vi/trung-thuong/ket-qua-trung-thuong/645?id=01605&nocatche=1"
+        },
+        {
+          "id": "01604",
+          "date": "2026-12-20",
+          "main": [
+            8,
+            13,
+            16,
+            33,
+            36,
+            43
+          ],
+          "special": null,
+          "sourceUrl": "https://vietlott.vn/vi/trung-thuong/ket-qua-trung-thuong/645?id=01604&nocatche=1"
+        },
+        {
+          "id": "01603",
+          "date": "2026-12-18",
+          "main": [
+            2,
+            10,
+            25,
+            29,
+            41,
+            44
+          ],
+          "special": null,
+          "sourceUrl": "https://vietlott.vn/vi/trung-thuong/ket-qua-trung-thuong/645?id=01603&nocatche=1"
+        }
+      ]
+    }
+  }
+}

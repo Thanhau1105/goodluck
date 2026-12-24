@@ -1,0 +1,62 @@
+name: Refresh official results
+
+on:
+  schedule:
+    # Asia/Ho_Chi_Minh: 13:10, 13:35, 18:45, 21:10, 21:35.
+    # Scheduled jobs may start late; the site always displays the actual checked time.
+    - cron: '10,35 6,14 * * *'
+    - cron: '45 11 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: update-results
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    outputs:
+      failed: ${{ steps.refresh.outcome == 'failure' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verify result parsing and failure recovery
+        run: node --test scripts/update-results.test.mjs
+      - name: Fetch three completed draws for each game
+        id: refresh
+        continue-on-error: true
+        run: node scripts/update-results.mjs
+      - name: Save valid results and refresh status
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/results.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'Update official Vietlott results'
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
+  # Pushes made with GITHUB_TOKEN do not trigger a push workflow.
+  # Calling the deployment directly keeps the public site up to date.
+  deploy:
+    needs: refresh
+    uses: ./.github/workflows/pages.yml
+  report:
+    needs: [refresh, deploy]
+    if: always() && needs.refresh.outputs.failed == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Flag upstream failure after publishing retained snapshots
+        run: |
+          echo 'Official source refresh failed for one or more games. Previous valid snapshots were retained; inspect the refresh log.'
+          exit 1
