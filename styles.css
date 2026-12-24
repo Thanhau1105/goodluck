@@ -85,6 +85,8 @@ h3 { margin: 0; font-size: 13px; font-weight: 700; }
 .draw-balls, .balls-flex { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
 .ball { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 31px; height: 31px; background: var(--red-soft); color: var(--red); border: 1px solid #f5dfdb; border-radius: 50%; font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .ball.special { color: #986511; background: #fff2d4; border-color: #f2dfb4; margin-left: 4px; }
+.draw-balls .ball.power-main { color: #986511; background: #fff2d4; border-color: #f2dfb4; }
+.draw-balls .ball.power-bonus { color: var(--red); background: var(--red-soft); border-color: #f5dfdb; }
 .apply-button { margin-top: 15px; }
 .clear-draw-button { color: var(--muted); }
 .source-note { margin: 6px 0 0; padding-top: 11px; border-top: 1px solid var(--line); color: #73767c; font-size: 11px; line-height: 1.8; overflow-wrap: anywhere; }

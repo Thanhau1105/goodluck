@@ -7,7 +7,7 @@ Trang tạo bộ số ngẫu nhiên cho **Lotto 5/35**, **Mega 6/45** và **Powe
 - Chọn hình thức và tạo từ 1 đến 5 dãy. Với Lotto, số phụ màu vàng luôn nằm cuối dãy.
 - Bấm số trên bảng để loại trừ; bấm lần nữa để bỏ loại trừ. Nút **Xóa hết** xóa toàn bộ số loại trừ và các kỳ đang chọn của hình thức hiện tại.
 - Đánh dấu 1–3 kỳ gần nhất rồi bấm **Thêm số từ … kỳ đã chọn**. Các số được thêm vào bảng hiện tại, giữ những số đã chọn thủ công. Số trùng chỉ thêm một lần. **Bỏ chọn kỳ** chỉ bỏ dấu chọn các kỳ; muốn xóa số đã nhập, bấm số trên bảng hoặc **Xóa hết**.
-- Lotto nhập riêng số chính và số phụ. Power chỉ nhập 6 số chính; bóng vàng trong lịch sử là số Power, không phải một số người chơi chọn thêm.
+- Lotto nhập riêng số chính và số phụ. Kết quả Power hiển thị 6 bóng chính màu vàng và bóng số Power màu đỏ ở cuối. Power chỉ nhập 6 số chính vào số loại trừ.
 - Mặc định các dãy không lặp số chính với nhau như phiên bản trước. Có thể tắt tùy chọn này khi số còn lại ít. Số phụ Lotto được lấy từ bảng riêng, có thể bằng một số chính hoặc lặp ở dãy khác.
 - Lựa chọn loại trừ được lưu trên thiết bị, riêng cho từng hình thức. Chế độ duyệt riêng tư hoặc chặn lưu trữ vẫn sử dụng được bằng bộ nhớ phiên hiện tại.
 

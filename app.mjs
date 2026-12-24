@@ -114,10 +114,10 @@ function renderGrids() {
 }
 
 function addBalls(container, main, special = null, powerBonus = false) {
-  main.forEach(n => container.append(element('span', 'ball', formatNumber(n))));
+  main.forEach(n => container.append(element('span', `ball${powerBonus ? ' power-main' : ''}`, formatNumber(n))));
   // The special number is always appended AFTER all main numbers.
   if (special != null) {
-    const ball = element('span', 'ball special', formatNumber(special));
+    const ball = element('span', `ball special${powerBonus ? ' power-bonus' : ''}`, formatNumber(special));
     ball.setAttribute('aria-label', `${powerBonus ? 'Số Power' : 'Số phụ'} ${formatNumber(special)}`);
     ball.title = powerBonus ? 'Số Power: không thêm vào số loại trừ' : 'Số phụ';
     container.append(ball);
@@ -233,7 +233,7 @@ function renderTiming() {
       const time = new Intl.DateTimeFormat('vi-VN', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Asia/Ho_Chi_Minh' }).format(checked);
       $('source-note').append(document.createTextNode(` · Kiểm tra ${time} (giờ VN).`));
     }
-    if (gameId === 'power') $('source-note').append(document.createTextNode(' Bóng vàng là số Power; chỉ 6 số chính được thêm vào loại trừ.'));
+    if (gameId === 'power') $('source-note').append(document.createTextNode(' Bóng đỏ là số Power; chỉ 6 số chính được thêm vào loại trừ.'));
   }
 }
 
