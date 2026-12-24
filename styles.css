@@ -22,8 +22,6 @@ a { color: var(--red); text-underline-offset: 3px; }
 .brand-mark { display: grid; place-items: center; background: var(--red); border-radius: 12px; width: 37px; height: 37px; color: #fff; }
 .brand-mark svg { width: 25px; height: 25px; }
 .brand-dot { color: var(--red); }
-.header-note { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font-size: 12px; white-space: nowrap; }
-.status-dot { width: 6px; height: 6px; border-radius: 50%; background: #559776; }
 .workspace { display: grid; grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr); gap: 22px; align-items: start; margin-top: 24px; }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 25px; box-shadow: 0 5px 18px #292d3503; min-width: 0; }
 .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 23px; }
@@ -46,7 +44,7 @@ h3 { margin: 0; font-size: 13px; font-weight: 700; }
 .text-button svg { width: 16px; height: 16px; }
 .exclusion-summary { margin: 0 0 13px; color: var(--muted); font-size: 11px; }
 .grids-container { display: grid; gap: 13px; }
-.grids-container.has-special { grid-template-columns: minmax(0, 1fr) 116px; }
+.grids-container.has-special { grid-template-columns: minmax(0, 5fr) minmax(0, 2fr); gap: 8px; }
 .number-panel { min-width: 0; background: #f8f8f6; border: 1px solid #f0efeb; border-radius: 12px; padding: 10px; }
 .panel-heading { margin: 0 0 9px; text-align: center; font-size: 10px; color: #75777c; font-weight: 650; }
 .special-panel { background: #fffbf4; border-color: #f4ebda; }
@@ -54,6 +52,9 @@ h3 { margin: 0; font-size: 13px; font-weight: 700; }
 .number-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
 .has-special .number-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .has-special .special-panel .number-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.has-special .number-panel { padding: 7px; }
+.has-special .panel-heading { display: flex; align-items: center; justify-content: center; min-height: 28px; margin-bottom: 7px; line-height: 1.3; }
+.has-special .number-grid { gap: 4px; }
 .number-button { display: flex; align-items: center; justify-content: center; width: 100%; min-width: 0; min-height: 44px; padding: 5px 0; background: #fff; border: 1px solid #e7e7e3; border-radius: 8px; color: #51545a; font-size: 12px; font-weight: 650; font-variant-numeric: tabular-nums; transition: background .12s, border-color .12s, color .12s; }
 .number-button.is-excluded, .number-button[aria-pressed="true"] { background: var(--red); border-color: var(--red); color: #fff; }
 .special-panel .number-button.is-excluded, .special-panel .number-button[aria-pressed="true"] { background: #dda13d; border-color: #dda13d; color: #362a17; }
@@ -75,14 +76,16 @@ h3 { margin: 0; font-size: 13px; font-weight: 700; }
 .draw-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .recent-status { font-size: 12px; color: var(--muted); margin: 0 0 12px; line-height: 1.6; }
 .recent-status:empty { display: none; }
-.recent-draws { display: grid; gap: 10px; }
-.draw-card { display: flex; align-items: center; gap: 11px; padding: 13px 11px; border: 1px solid var(--line); border-radius: 11px; cursor: pointer; background: #fff; min-width: 0; }
+.recent-draws { display: grid; gap: 8px; }
+.draw-card { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 11px; cursor: pointer; background: #fff; min-width: 0; }
 .draw-card:has(input:checked) { background: #fff9f7; border-color: #dea29b; }
 .draw-card:has(input:focus-visible) { outline: 3px solid #df9c45; outline-offset: 2px; }
 .draw-card-content { min-width: 0; flex: 1; }
-.draw-meta { display: flex; align-items: center; justify-content: space-between; gap: 7px; margin-bottom: 9px; font-size: 10px; color: #777a80; flex-wrap: wrap; }
+.draw-meta { display: flex; align-items: baseline; justify-content: flex-start; gap: 8px; margin-bottom: 7px; font-size: 11px; line-height: 1.35; color: #777a80; flex-wrap: wrap; }
 .draw-meta strong { color: #51545a; font-weight: 650; }
+.draw-date { white-space: nowrap; font-size: 10px; }
 .draw-balls, .balls-flex { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
+.draw-balls { justify-content: space-between; max-width: 320px; }
 .ball { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 31px; height: 31px; background: var(--red-soft); color: var(--red); border: 1px solid #f5dfdb; border-radius: 50%; font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .ball.special { color: #986511; background: #fff2d4; border-color: #f2dfb4; margin-left: 4px; }
 .draw-balls .ball.power-main { color: #986511; background: #fff2d4; border-color: #f2dfb4; }
@@ -90,9 +93,6 @@ h3 { margin: 0; font-size: 13px; font-weight: 700; }
 .draw-balls .ball.lotto-main { color: #217344; background: #eaf6ed; border-color: #cee8d4; }
 .apply-button { margin-top: 15px; }
 .clear-draw-button { color: var(--muted); }
-.source-note { margin: 6px 0 0; padding-top: 11px; border-top: 1px solid var(--line); color: #73767c; font-size: 11px; line-height: 1.8; overflow-wrap: anywhere; }
-.source-note:empty { display: none; }
-.source-note a { color: #777a80; }
 .retry-button { margin: 0; }
 .results-card { order: -1; border-color: #e8dcd3; background: #fffdfa; }
 .results-card .section-heading { margin-bottom: 16px; }
@@ -112,10 +112,8 @@ h3 { margin: 0; font-size: 13px; font-weight: 700; }
 @media (max-width: 1000px) and (min-width: 761px) {
   .workspace { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; }
   .card { padding: 19px; }
-  .grids-container.has-special { grid-template-columns: 1fr; }
-  .has-special .special-panel .number-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .number-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .draw-card { gap: 8px; padding: 12px 9px; }
+  .draw-card { gap: 8px; padding: 10px; }
   .draw-balls { gap: 4px; }
   .draw-balls .ball { width: 27px; height: 27px; font-size: 10px; }
   .result-row { flex-direction: column; align-items: flex-start; }
@@ -128,23 +126,20 @@ h3 { margin: 0; font-size: 13px; font-weight: 700; }
   .site-header { padding-bottom: 17px; }
   .brand { font-size: 23px; gap: 9px; }
   .brand-mark { width: 34px; height: 34px; border-radius: 10px; }
-  .header-note { font-size: 10px; gap: 5px; }
   .workspace { grid-template-columns: 1fr; gap: 17px; }
   .card { padding: 20px; border-radius: 17px; }
   .section-heading { margin-bottom: 20px; }
   h2 { font-size: 19px; }
   .step-label { font-size: 10px; letter-spacing: 1.2px; }
-  .grids-container.has-special { grid-template-columns: 1fr; }
   .number-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
   .has-special .number-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  .has-special .special-panel .number-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .number-panel { padding: 10px; }
   .number-button { min-height: 44px; font-size: 12px; }
-  .special-panel .panel-heading { text-align: left; }
+  .has-special .number-button { min-height: 40px; border-radius: 7px; }
+  .has-special .number-panel { padding: 6px; }
   .exclusion-heading { padding-top: 8px; }
   .check-option { margin-bottom: 9px; font-size: 11px; }
-  .draw-card { padding: 14px 13px; }
-  .draw-meta { font-size: 11px; }
+  .draw-card { padding: 11px 12px; }
   .draw-balls { gap: 7px; }
   .draw-balls .ball { width: 33px; height: 33px; font-size: 11px; }
   .result-row .ball { width: 35px; height: 35px; }
@@ -155,14 +150,12 @@ h3 { margin: 0; font-size: 13px; font-weight: 700; }
 @media (max-width: 389px) {
   .app-shell { padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); }
   .card { padding: 15px; }
-  .header-note { font-size: 9px; }
   .count-select { flex-basis: 90px; width: 90px; }
   .config-row { gap: 10px; }
   .number-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  .has-special .special-panel .number-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .number-panel { padding: 9px; }
   .number-grid { gap: 5px; }
-  .draw-card { padding: 12px 9px; gap: 9px; }
+  .draw-card { padding: 10px; gap: 8px; }
   .draw-balls { gap: 4px; }
   .draw-balls .ball { width: 30px; height: 30px; font-size: 10px; }
   .result-row .ball { width: 31px; height: 31px; font-size: 10px; }

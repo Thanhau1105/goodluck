@@ -23,7 +23,7 @@ Tên “Max 3D Pro” trong phiên bản cũ không khớp với thể lệ 5 s�
 
 Trong **Ba kỳ gần nhất**, bấm **Kiểm tra ngay** để lấy lại dữ liệu nếu chưa thấy kỳ mới nhất. Giao diện đã bỏ khung lịch quay, bộ chọn tần suất và dòng thông báo kỳ mới nhất theo yêu cầu. Cơ chế kiểm tra nền vẫn được giữ nguyên, với mặc định 30 giây khi chờ kết quả và tiếp tục tôn trọng tần suất đã lưu trước đó trên thiết bị. Trang dừng kiểm tra định kỳ khi đã có kết quả hoặc khi bị ẩn. Việc tự cập nhật không thay đổi dãy vừa quay hay số đã loại trừ.
 
-Giờ quay là giờ **bắt đầu**. Từ kỳ mới đầu tiên sau khi nâng cấp, hệ thống lưu thời điểm phát hiện đủ bộ số (`firstSeenAt`). Độ trễ trên giao diện tính từ giờ bắt đầu đến khi Goodluck hoặc thiết bị nhận được kết quả. Thời điểm này có thể muộn hơn lúc nguồn đăng. Với kỳ cũ chưa có mốc này, trang hiển thị giờ kiểm tra dữ liệu.
+Giờ quay là giờ **bắt đầu**. Từ kỳ mới đầu tiên sau khi nâng cấp, hệ thống lưu thời điểm phát hiện đủ bộ số (`firstSeenAt`) trong dữ liệu. Thời điểm này có thể muộn hơn lúc nguồn đăng. Theo yêu cầu, giao diện đã bỏ dòng nguồn và thời điểm kiểm tra, cùng nhãn “Không cần đăng nhập”.
 
 ## Nguồn dữ liệu
 
@@ -59,6 +59,6 @@ Mở http://localhost:4173. Các module JavaScript của trang cần chạy qua 
 
 Trong **Settings → Pages → Source**, chọn **GitHub Actions**. Workflow `pages.yml` tự xuất bản khi đẩy lên nhánh `main`; chỉ các tệp công khai được đóng gói. Workflow cập nhật kết quả gọi lại workflow triển khai sau khi lưu dữ liệu để bản công khai thực sự đổi, kể cả commit được tạo bởi `GITHUB_TOKEN`.
 
-Giao diện có safe area cho iPhone, nút số tối thiểu 44px, cỡ chữ biểu mẫu 16px, hỗ trợ phóng to và giảm chuyển động. Đã kiểm tra tự động các kích thước mobile 320–440px và desktop; trình duyệt trên thiết bị thật có thể có khác biệt nhỏ.
+Giao diện có safe area cho iPhone, cỡ chữ biểu mẫu 16px, hỗ trợ phóng to và giảm chuyển động. Bảng Lotto hiển thị số chính bên trái với 5 cột và số phụ bên phải với 2 cột, kể cả trên điện thoại. Các ô Lotto được thu gọn theo chiều rộng màn hình, cao 40px trên điện thoại. Thẻ ba kỳ gần nhất đặt ngày giờ cạnh mã kỳ và dàn đều các bóng số. Đã kiểm tra trên Chrome và WebKit ở 320, 375, 393, 402, 440, 768 và 1280px.
 
 Các dãy được tạo ngẫu nhiên theo lựa chọn của người dùng. Việc loại trừ kết quả cũ không làm tăng xác suất trúng thưởng.

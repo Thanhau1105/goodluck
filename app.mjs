@@ -1,5 +1,5 @@
 import { GAMES, formatNumber, generateLines, validDraw, exclusionsFromDraws } from './core.mjs';
-import { drawWindow, drawTimestamp, drawHour, isCurrent } from './schedule.mjs';
+import { drawWindow, drawHour, isCurrent } from './schedule.mjs';
 import { readLive, usableHistory } from './live.mjs';
 
 const $ = id => document.getElementById(id);
@@ -130,18 +130,6 @@ function drawDate(date) {
   return `${d}/${m}/${y}`;
 }
 
-function sourceLink(url, text) {
-  try {
-    const parsed = new URL(url);
-    if (parsed.protocol !== 'https:' || !['vietlott.vn', 'www.vietlott.vn', 'xsmn.net', 'www.xsmn.net'].includes(parsed.hostname)) return null;
-    const link = element('a', 'inline-link', text);
-    link.href = parsed.href;
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
-    return link;
-  } catch { return null; }
-}
-
 function currentDraws() {
   const draws = snapshot?.games?.[gameId]?.draws;
   return Array.isArray(draws) ? draws.filter(draw => validDraw(gameId, draw)).slice(0, 3) : [];
@@ -197,7 +185,10 @@ function renderRecent() {
     });
     const content = element('span', 'draw-card-content');
     const meta = element('span', 'draw-meta');
-    meta.append(element('strong', '', `Kỳ #${draw.id}`), element('span', '', `${hour} · ${drawDate(draw.date)}`));
+    const time = element('time', 'draw-date', `${hour} · ${drawDate(draw.date)}`);
+    time.dateTime = `${draw.date}T${hour}:00+07:00`;
+    time.title = `${hour} · ${drawDate(draw.date)} (giờ Việt Nam)`;
+    meta.append(element('strong', '', `Kỳ #${draw.id}`), time);
     const balls = element('span', 'draw-balls');
     addBalls(balls, draw.main, draw.special, gameId === 'power');
     content.append(meta, balls);
@@ -209,7 +200,6 @@ function renderRecent() {
 }
 
 function renderTiming() {
-  const gameData = snapshot?.games?.[gameId];
   const draws = currentDraws();
   const sourceError = Boolean(snapshot?.updateErrors?.[gameId]);
   const status = $('recent-status');
@@ -218,24 +208,6 @@ function renderTiming() {
   else if (networkFailed) status.textContent = 'Đang dùng bản đã lưu. Chưa kết nối được để kiểm tra dữ liệu mới.';
   else if (sourceError) status.textContent = 'Chưa kiểm tra lại được nguồn. Đang hiển thị kết quả đã lưu.';
   else status.textContent = '';
-  $('source-note').replaceChildren();
-  if (draws.length) {
-    const sourceName = gameData?.source === 'XSMN.net' ? 'XSMN.net' : 'Vietlott';
-    const link = sourceLink(gameData?.sourceUrl, `Nguồn: ${sourceName}`);
-    if (link) $('source-note').append(link);
-    const received = Date.parse(draws[0].firstSeenAt);
-    const delay = received - drawTimestamp(gameId, draws);
-    const checked = Date.parse(gameData.fetchedAt);
-    if (delay >= 0) {
-      const minutes = Math.floor(delay / 60000);
-      const by = gameData.direct ? 'Thiết bị nhận' : 'Goodluck ghi nhận';
-      $('source-note').append(document.createTextNode(` · ${by} kỳ #${draws[0].id} sau ${minutes} phút ${Math.floor(delay / 1000) % 60} giây kể từ giờ quay.`));
-    } else if (Number.isFinite(checked)) {
-      const time = new Intl.DateTimeFormat('vi-VN', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Asia/Ho_Chi_Minh' }).format(checked);
-      $('source-note').append(document.createTextNode(` · Kiểm tra ${time} (giờ VN).`));
-    }
-    if (gameId === 'power') $('source-note').append(document.createTextNode(' Bóng đỏ là số Power; chỉ 6 số chính được thêm vào loại trừ.'));
-  }
 }
 
 function planRefresh() {
