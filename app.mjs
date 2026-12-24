@@ -380,15 +380,6 @@ $('generate-button').addEventListener('click', () => {
     notify(error.message);
   }
 });
-$('copy-results').addEventListener('click', async () => {
-  const text = `${GAMES[gameId].label}\n${resultLines.map((line, i) => `Dãy ${String.fromCharCode(65 + i)}: ${line.main.map(formatNumber).join(' ')}${line.special != null ? ` + ${formatNumber(line.special)}` : ''}`).join('\n')}`;
-  try {
-    await navigator.clipboard.writeText(text);
-    notify('Đã sao chép các dãy số.');
-  } catch {
-    notify('Chưa sao chép được. Bạn có thể nhấn giữ các dãy số để chọn và sao chép.');
-  }
-});
 
 restorePreferences();
 $('lottery-type').value = gameId;
