@@ -7,8 +7,8 @@
   <meta name="description" content="Tạo bộ số ngẫu nhiên cho Lotto 5/35, Mega 6/45 và Power 6/55. Chọn số loại trừ hoặc dùng kết quả ba kỳ gần nhất, không cần đăng nhập.">
   <title>Goodluck — Thử vận may</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='20' fill='%23c83935'/%3E%3Cpath d='M32 12l5.5 14.5L52 32l-14.5 5.5L32 52l-5.5-14.5L12 32l14.5-5.5z' fill='white'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="./styles.css?v=3">
-  <script type="module" src="./app.mjs?v=3"></script>
+  <link rel="stylesheet" href="./styles.css?v=4">
+  <script type="module" src="./app.mjs?v=4"></script>
 </head>
 <body>
   <div class="app-shell">
@@ -20,11 +20,6 @@
       <span class="header-note"><span class="status-dot" aria-hidden="true"></span>Không cần đăng nhập</span>
     </header>
     <main>
-      <div class="intro">
-        <p class="eyebrow">MỘT CHÚT NGẪU NHIÊN, MỘT CHÚT MAY MẮN</p>
-        <h1>Hôm nay, bạn chọn số nào?</h1>
-        <p class="intro-copy">Chọn cách chơi, bỏ qua những số bạn muốn và để may mắn lên tiếng.</p>
-      </div>
       <div class="workspace">
         <section class="card picker-card" aria-labelledby="picker-title">
           <div class="section-heading">
@@ -41,7 +36,6 @@
               <select id="line-count"><option value="1">1 dãy</option><option value="2">2 dãy</option><option value="3">3 dãy</option><option value="4">4 dãy</option><option value="5">5 dãy</option></select>
             </div>
           </div>
-          <p class="game-note">Bộ 5 số từ 1–35 và 1 số phụ từ 1–12 từng được ghi là “Max 3D Pro” trên phiên bản cũ; tên đúng là Lotto 5/35.</p>
           <label class="check-option" for="unique-lines"><input id="unique-lines" type="checkbox" checked><span>Không lặp số chính giữa các dãy</span></label>
           <div class="exclusion-heading"><h3>Số muốn loại trừ</h3><button id="clear-exclusions" class="text-button" type="button"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 5h14M8 3h4M5 5l1 12h8l1-12M8 8v6m4-6v6" stroke-linecap="round" stroke-linejoin="round"/></svg>Xóa hết</button></div>
           <p id="exclusion-summary" class="exclusion-summary" aria-live="polite">Chưa loại trừ số nào. Chạm vào số để chọn.</p>
@@ -54,19 +48,6 @@
             <div class="section-heading">
               <div><p class="step-label">02 / THAM KHẢO KẾT QUẢ</p><h2 id="history-title">Ba kỳ gần nhất</h2></div>
               <span class="heading-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a8 8 0 1 1 2 6M4 5v6h6M12 7v5l3 2"/></svg></span>
-            </div>
-            <div class="draw-panel">
-              <div id="draw-schedule"></div>
-              <div class="refresh-controls">
-                <label for="refresh-interval">Tự kiểm tra khi chờ kết quả</label>
-                <select id="refresh-interval">
-                  <option value="30">30 giây</option>
-                  <option value="60">1 phút</option>
-                  <option value="120">2 phút</option>
-                  <option value="300">5 phút</option>
-                  <option value="0">Tắt</option>
-                </select>
-              </div>
             </div>
             <div id="recent-status" class="recent-status" role="status" aria-live="polite">Đang tải kết quả…</div>
             <div id="recent-draws" class="recent-draws"></div>
@@ -82,11 +63,9 @@
             <div id="results-list" class="results-list"></div>
             <button id="copy-results" class="text-button copy-button" type="button"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M13 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/></svg>Sao chép bộ số</button>
           </section>
-          <div class="little-note"><span aria-hidden="true">✦</span><p>Chọn số theo cách của bạn.<br>May mắn luôn là điều ngẫu nhiên.</p></div>
         </aside>
       </div>
     </main>
-    <footer class="site-footer"><span class="footer-brand">goodluck.</span><p>Công cụ tạo số ngẫu nhiên, không dự đoán kết quả xổ số. Loại trừ kết quả cũ không làm tăng xác suất trúng thưởng.</p></footer>
   </div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <noscript><p class="noscript">Vui lòng bật JavaScript trong trình duyệt để chọn và quay số.</p></noscript>

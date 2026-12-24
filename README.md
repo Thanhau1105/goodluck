@@ -21,7 +21,7 @@ Tên “Max 3D Pro” trong phiên bản cũ không khớp với thể lệ 5 s�
 | [Power 6/55](https://vietlott.vn/vi/trung-thuong/ket-qua-trung-thuong/655) | 18h | Thứ Ba, thứ Năm, thứ Bảy |
 | [Mega 6/45](https://vietlott.vn/vi/trung-thuong/ket-qua-trung-thuong/645) | 18h | Thứ Tư, thứ Sáu, Chủ nhật |
 
-Trong **Ba kỳ gần nhất**, mục **Tự kiểm tra khi chờ kết quả** lưu riêng trên thiết bị theo từng hình thức. Có thể chọn 30 giây (mặc định), 1, 2, 5 phút hoặc tắt. **Kiểm tra ngay** luôn hoạt động. Khi bật tự kiểm tra, trang kiểm tra lúc đến giờ quay, khi trở lại trang và khi có mạng trở lại. Trang dừng kiểm tra định kỳ khi đã có kết quả hoặc khi bị ẩn. Việc tự cập nhật không thay đổi dãy vừa quay hay số đã loại trừ.
+Trong **Ba kỳ gần nhất**, bấm **Kiểm tra ngay** để lấy lại dữ liệu nếu chưa thấy kỳ mới nhất. Giao diện đã bỏ khung lịch quay, bộ chọn tần suất và dòng thông báo kỳ mới nhất theo yêu cầu. Cơ chế kiểm tra nền vẫn được giữ nguyên, với mặc định 30 giây khi chờ kết quả và tiếp tục tôn trọng tần suất đã lưu trước đó trên thiết bị. Trang dừng kiểm tra định kỳ khi đã có kết quả hoặc khi bị ẩn. Việc tự cập nhật không thay đổi dãy vừa quay hay số đã loại trừ.
 
 Giờ quay là giờ **bắt đầu**. Từ kỳ mới đầu tiên sau khi nâng cấp, hệ thống lưu thời điểm phát hiện đủ bộ số (`firstSeenAt`). Độ trễ trên giao diện tính từ giờ bắt đầu đến khi Goodluck hoặc thiết bị nhận được kết quả. Thời điểm này có thể muộn hơn lúc nguồn đăng. Với kỳ cũ chưa có mốc này, trang hiển thị giờ kiểm tra dữ liệu.
 

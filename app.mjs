@@ -1,5 +1,5 @@
 import { GAMES, formatNumber, generateLines, validDraw, exclusionsFromDraws } from './core.mjs';
-import { drawWindow, drawTimestamp, drawHour, isCurrent, SCHEDULE, slotLabel } from './schedule.mjs';
+import { drawWindow, drawTimestamp, drawHour, isCurrent } from './schedule.mjs';
 import { readLive, usableHistory } from './live.mjs';
 
 const $ = id => document.getElementById(id);
@@ -83,8 +83,6 @@ function updateExclusions() {
 
 function renderGrids() {
   const game = GAMES[gameId];
-  $('refresh-interval').value = states[gameId].interval;
-  document.querySelector('.game-note').hidden = gameId !== 'lotto';
   const container = $('grids-container');
   container.replaceChildren();
   container.classList.toggle('has-special', Boolean(game.specialMax));
@@ -212,21 +210,13 @@ function renderRecent() {
 function renderTiming() {
   const gameData = snapshot?.games?.[gameId];
   const draws = currentDraws();
-  const { latest, next } = drawWindow(gameId);
-  const pending = !isCurrent(gameId, draws);
-  $('draw-schedule').replaceChildren(
-    element('strong', '', pending ? `Kỳ đang chờ · ${slotLabel(latest)}` : `Kỳ tiếp theo · ${slotLabel(next)}`),
-    element('span', '', `${SCHEDULE[gameId].label} (giờ Việt Nam)`)
-  );
   const sourceError = Boolean(snapshot?.updateErrors?.[gameId]);
   const status = $('recent-status');
   status.classList.toggle('error', (!draws.length && !loading) || networkFailed || sourceError);
-  status.classList.toggle('pending', pending && draws.length > 0 && !networkFailed && !sourceError);
   if (!draws.length) status.textContent = loading ? 'Đang tải kết quả…' : 'Chưa tải được kết quả. Bạn vẫn có thể chọn số loại trừ thủ công.';
   else if (networkFailed) status.textContent = 'Đang dùng bản đã lưu. Chưa kết nối được để kiểm tra dữ liệu mới.';
-  else if (pending) status.textContent = 'Đang chờ đủ kết quả kỳ mới. Bên dưới là ba kỳ trước.';
   else if (sourceError) status.textContent = 'Chưa kiểm tra lại được nguồn. Đang hiển thị kết quả đã lưu.';
-  else status.textContent = 'Đã có kỳ mới nhất. Chọn 1–3 kỳ để loại trừ.';
+  else status.textContent = '';
   $('source-note').replaceChildren();
   if (draws.length) {
     const sourceName = gameData?.source === 'XSMN.net' ? 'XSMN.net' : 'Vietlott';
@@ -330,11 +320,6 @@ $('lottery-type').addEventListener('change', event => {
   renderGrids();
   renderRecent();
   loadResults();
-});
-$('refresh-interval').addEventListener('change', event => {
-  states[gameId].interval = Number(event.target.value);
-  savePreferences();
-  planRefresh();
 });
 function resume() {
   if (document.hidden) { clearTimeout(refreshTimer); return; }
