@@ -1,8 +1,12 @@
 {
   "schemaVersion": 1,
   "updatedAt": "2026-12-24T15:18:33.992Z",
-  "lastAttemptAt": "2026-12-24T15:18:33.992Z",
-  "updateErrors": {},
+  "lastAttemptAt": "2026-12-24T15:23:50.942Z",
+  "updateErrors": {
+    "mega": "HTTP 403",
+    "lotto": "HTTP 403",
+    "power": "HTTP 403"
+  },
   "games": {
     "power": {
       "label": "Power 6/55",
