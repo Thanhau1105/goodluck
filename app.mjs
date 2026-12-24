@@ -114,7 +114,8 @@ function renderGrids() {
 }
 
 function addBalls(container, main, special = null, powerBonus = false) {
-  main.forEach(n => container.append(element('span', `ball${powerBonus ? ' power-main' : ''}`, formatNumber(n))));
+  const mainClass = powerBonus ? ' power-main' : gameId === 'lotto' ? ' lotto-main' : '';
+  main.forEach(n => container.append(element('span', `ball${mainClass}`, formatNumber(n))));
   // The special number is always appended AFTER all main numbers.
   if (special != null) {
     const ball = element('span', `ball special${powerBonus ? ' power-bonus' : ''}`, formatNumber(special));
