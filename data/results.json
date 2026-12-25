@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-25T17:40:55.492Z",
-  "lastAttemptAt": "2026-12-25T17:40:55.492Z",
+  "updatedAt": "2026-12-25T17:41:35.933Z",
+  "lastAttemptAt": "2026-12-25T17:41:35.933Z",
   "updateErrors": {},
   "games": {
     "power": {
       "label": "Power 6/55",
       "source": "XSMN.net",
       "sourceUrl": "https://www.xsmn.net/kqxspower",
-      "fetchedAt": "2026-12-25T17:40:57.072Z",
+      "fetchedAt": "2026-12-25T17:41:36.859Z",
       "draws": [
         {
           "id": "01441",
@@ -61,7 +61,7 @@
       "label": "Lotto 5/35",
       "source": "vietvudanh/vietlott-data",
       "sourceUrl": "https://raw.githubusercontent.com/vietvudanh/vietlott-data/master/data/power535.jsonl",
-      "fetchedAt": "2026-12-25T17:40:57.117Z",
+      "fetchedAt": "2026-12-25T17:41:37.027Z",
       "draws": [
         {
           "id": "01090",
@@ -113,7 +113,7 @@
       "label": "Mega 6/45",
       "source": "XSMN.net",
       "sourceUrl": "https://www.xsmn.net/kqxsmega",
-      "fetchedAt": "2026-12-25T17:40:57.460Z",
+      "fetchedAt": "2026-12-25T17:41:36.840Z",
       "draws": [
         {
           "id": "01606",
