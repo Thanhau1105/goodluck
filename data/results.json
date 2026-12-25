@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-24T15:44:15.202Z",
-  "lastAttemptAt": "2026-12-24T15:44:15.202Z",
+  "updatedAt": "2026-12-25T12:50:14.140Z",
+  "lastAttemptAt": "2026-12-25T12:50:14.140Z",
   "updateErrors": {},
   "games": {
     "power": {
@@ -61,7 +61,7 @@
       "label": "Lotto 5/35",
       "source": "XSMN.net",
       "sourceUrl": "https://www.xsmn.net/kqxslotto535",
-      "fetchedAt": "2026-12-24T15:44:16.556Z",
+      "fetchedAt": "2026-12-25T12:50:14.827Z",
       "draws": [
         {
           "id": "01088",
@@ -111,8 +111,24 @@
       "label": "Mega 6/45",
       "source": "XSMN.net",
       "sourceUrl": "https://www.xsmn.net/kqxsmega",
-      "fetchedAt": "2026-12-24T15:28:12.656Z",
+      "fetchedAt": "2026-12-25T12:50:15.281Z",
       "draws": [
+        {
+          "id": "01606",
+          "date": "2026-12-25",
+          "main": [
+            8,
+            14,
+            17,
+            24,
+            27,
+            39
+          ],
+          "special": null,
+          "sourceUrl": "https://www.xsmn.net/kqxsmega/ngay-25-12-2026",
+          "drawTime": "18:00",
+          "firstSeenAt": "2026-12-25T12:50:15.281Z"
+        },
         {
           "id": "01605",
           "date": "2026-12-23",
@@ -141,21 +157,6 @@
           ],
           "special": null,
           "sourceUrl": "https://www.xsmn.net/kqxsmega/ngay-20-12-2026",
-          "drawTime": "18:00"
-        },
-        {
-          "id": "01603",
-          "date": "2026-12-18",
-          "main": [
-            2,
-            10,
-            25,
-            29,
-            41,
-            44
-          ],
-          "special": null,
-          "sourceUrl": "https://www.xsmn.net/kqxsmega/ngay-18-12-2026",
           "drawTime": "18:00"
         }
       ]
