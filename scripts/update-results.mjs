@@ -3,7 +3,8 @@ import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { drawWindow, drawTimestamp, isCurrent } from '../schedule.mjs';
-import { readLive, SECONDARY_URLS } from '../live.mjs';
+import { readLive, usableHistory, SECONDARY_URLS } from '../live.mjs';
+import { readHistory } from '../history.mjs';
 export { SECONDARY_URLS };
 
 const BASE = 'https://vietlott.vn/vi/trung-thuong/ket-qua-trung-thuong/';
@@ -12,6 +13,25 @@ export const GAMES = {
   mega: { label: 'Mega 6/45', route: '645', count: 6, max: 45, specialMax: null, maxAgeDays: 8 },
   power: { label: 'Power 6/55', route: '655', count: 6, max: 55, specialMax: 55, maxAgeDays: 8 },
 };
+export const RESULT_GRACE_MINUTES = { lotto: 15, mega: 33, power: 33 };
+
+function missingResultError(key, target, draws) {
+  const known = draws?.[0];
+  return `Missing scheduled ${GAMES[key].label} result for ${new Date(target).toISOString()} after ${RESULT_GRACE_MINUTES[key]} minute grace; latest confirmed draw ${known ? `#${known.id} (${known.date})` : 'unavailable'}`;
+}
+
+function overdueResultError(key, draws, now) {
+  const { latest } = drawWindow(key, Number(now));
+  const actual = drawTimestamp(key, draws);
+  if (actual === latest) return null;
+  // While the latest draw is still within its publishing allowance, the
+  // previous session must already be present. An older outage must not be
+  // hidden by the start of a new grace period.
+  const required = Number(now) < latest + RESULT_GRACE_MINUTES[key] * 60_000
+    ? drawWindow(key, latest - 1).latest : latest;
+  if (actual === required) return null;
+  return missingResultError(key, required, draws);
+}
 
 const text = (html) => html.replace(/<[^>]*>/g, '').replace(/&nbsp;|&#160;/g, ' ').trim();
 
@@ -177,8 +197,12 @@ async function getOfficialLatest(key, fetchPage, now) {
   }
 }
 
-async function getLatest(key, fetchPage, now, savedDraws = []) {
+async function getLatest(key, fetchPage, fetchHistory, now, savedDraws = []) {
+  const candidates = [];
+  const failures = [];
   const ensureConsistency = (result) => {
+    if (!usableHistory(key, result?.draws, Number(now))) throw new Error('Expected three valid, consecutive completed draws');
+    validateDraws(result.draws, key, now);
     if (savedDraws[0] && Number(result.draws[0].id) < Number(savedDraws[0].id)) {
       throw new Error('Source regressed to an older draw; keeping saved results');
     }
@@ -188,26 +212,40 @@ async function getLatest(key, fetchPage, now, savedDraws = []) {
           || JSON.stringify(saved.main) !== JSON.stringify(draw.main))) {
         throw new Error(`Source conflicts with saved draw #${draw.id}; keeping saved results`);
       }
+      for (const candidate of candidates) {
+        const known = candidate.draws.find(item => Number(item.id) === Number(draw.id));
+        if (known && (known.date !== draw.date || known.special !== draw.special
+            || JSON.stringify(known.main) !== JSON.stringify(draw.main))) {
+          throw new Error(`Source conflicts with verified draw #${draw.id}; keeping verified results`);
+        }
+      }
     }
+    candidates.push(result);
     return result;
   };
-  let official, failure;
   try {
-    official = ensureConsistency(await getOfficialLatest(key, fetchPage, now));
+    const official = ensureConsistency(await getOfficialLatest(key, fetchPage, now));
     if (isCurrent(key, official.draws, now)) return official;
-  } catch (error) { failure = error; }
+  } catch (error) { failures.push(`Vietlott: ${error.message}`); }
   try {
     const sourceUrl = SECONDARY_URLS[key];
     const other = ensureConsistency({ draws: parseSecondary(await fetchPage(sourceUrl), key, now), source: 'XSMN.net', sourceUrl });
-    if (!official || Number(other.draws[0].id) > Number(official.draws[0].id)) return other;
-    return official;
-  } catch (secondaryError) {
-    if (official) return official;
-    throw new Error(`Vietlott: ${failure.message}; XSMN.net: ${secondaryError.message}`);
+    if (isCurrent(key, other.draws, now)) return other;
+  } catch (error) { failures.push(`XSMN.net: ${error.message}`); }
+  try {
+    const history = ensureConsistency(await fetchHistory(key, AbortSignal.timeout(12_000)));
+    if (isCurrent(key, history.draws, now)) return history;
+  } catch (error) { failures.push(`vietvudanh/vietlott-data: ${error.message}`); }
+  if (candidates.length) {
+    // A parsed HTTP200 can still be several sessions behind. Keep useful
+    // progress, but let the caller report that the expected draw is missing.
+    return candidates.sort((a, b) => drawTimestamp(key, b.draws) - drawTimestamp(key, a.draws)
+      || Number(b.draws[0].id) - Number(a.draws[0].id))[0];
   }
+  throw new Error(failures.join('; '));
 }
 
-export async function updateResults(previous = {}, { fetchPage = fetchHtml, now = new Date(), keys = Object.keys(GAMES), clock = () => now } = {}) {
+export async function updateResults(previous = {}, { fetchPage = fetchHtml, fetchHistory = readHistory, now = new Date(), keys = Object.keys(GAMES), clock = () => now } = {}) {
   const timestamp = now.toISOString();
   const games = { ...previous.games };
   const updateErrors = { ...previous.updateErrors };
@@ -215,7 +253,7 @@ export async function updateResults(previous = {}, { fetchPage = fetchHtml, now 
   await Promise.all(keys.map(async (key) => {
     delete updateErrors[key];
     try {
-      const { draws, source, sourceUrl } = await getLatest(key, fetchPage, now, games[key]?.draws);
+      const { draws, source, sourceUrl } = await getLatest(key, fetchPage, fetchHistory, now, games[key]?.draws);
       const fetchedAt = clock().toISOString();
       const prior = games[key]?.draws || [];
       for (const draw of draws) {
@@ -225,6 +263,8 @@ export async function updateResults(previous = {}, { fetchPage = fetchHtml, now 
       }
       games[key] = { label: GAMES[key].label, source, sourceUrl, fetchedAt, draws };
       successes++;
+      const overdue = overdueResultError(key, draws, Date.parse(fetchedAt));
+      if (overdue) updateErrors[key] = overdue;
     } catch (error) {
       // Do not change fetchedAt or replace a good snapshot on a failed request.
       updateErrors[key] = error.message;
@@ -276,8 +316,17 @@ export async function scheduledResults(previous, {
     }
     if (history.length) result = await refresh(result, { keys: history, now: clock(), clock });
     for (const [key, target] of pending) {
-      const deadline = target + (key === 'lotto' ? 15 : 33) * minute;
-      if (drawTimestamp(key, result.games?.[key]?.draws) === target || clock() >= deadline) pending.delete(key);
+      const deadline = target + RESULT_GRACE_MINUTES[key] * minute;
+      if (drawTimestamp(key, result.games?.[key]?.draws) === target) pending.delete(key);
+      else if (clock() >= deadline) {
+        // A recovery run can start after the grace period. A valid old table
+        // must not turn that missed result into a successful green workflow.
+        result = { ...result, lastAttemptAt: clock().toISOString(), updateErrors: {
+          ...result.updateErrors,
+          [key]: result.updateErrors?.[key] || missingResultError(key, target, result.games?.[key]?.draws),
+        } };
+        pending.delete(key);
+      }
     }
     if (pending.size) await wait(minute);
   }

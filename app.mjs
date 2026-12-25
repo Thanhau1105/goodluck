@@ -1,6 +1,7 @@
 import { GAMES, formatNumber, generateLines, validDraw, exclusionsFromDraws } from './core.mjs';
 import { drawWindow, drawHour, isCurrent } from './schedule.mjs';
 import { readLive, usableHistory } from './live.mjs';
+import { readHistory, preferHistory } from './history.mjs';
 
 const $ = id => document.getElementById(id);
 const STORAGE_KEY = 'goodluck.preferences.v2';
@@ -14,6 +15,7 @@ let networkFailed = false;
 let toastTimer;
 let refreshTimer;
 let activeRequest;
+const lastHistoryChecks = new Map();
 
 function element(tag, className, text) {
   const node = document.createElement(tag);
@@ -205,6 +207,9 @@ function renderTiming() {
   const status = $('recent-status');
   status.classList.toggle('error', (!draws.length && !loading) || networkFailed || sourceError);
   if (!draws.length) status.textContent = loading ? 'Đang tải kết quả…' : 'Chưa tải được kết quả. Bạn vẫn có thể chọn số loại trừ thủ công.';
+  else if (!isCurrent(gameId, draws)) status.textContent = loading
+    ? 'Đang lấy các kỳ còn thiếu…'
+    : 'Chưa lấy được kỳ mới nhất từ nguồn. Đang giữ kết quả đã lưu.';
   else if (networkFailed) status.textContent = 'Đang dùng bản đã lưu. Chưa kết nối được để kiểm tra dữ liệu mới.';
   else if (sourceError) status.textContent = 'Chưa kiểm tra lại được nguồn. Đang hiển thị kết quả đã lưu.';
   else status.textContent = '';
@@ -224,7 +229,7 @@ function planRefresh() {
   }, Math.max(50, delay));
 }
 
-async function loadResults() {
+async function loadResults({ manual = false } = {}) {
   const key = gameId;
   if (activeRequest?.key === key) return;
   clearTimeout(refreshTimer);
@@ -242,7 +247,12 @@ async function loadResults() {
   let candidate = start;
   let loaded = false;
   try {
-    // Poll the public feed only for the active game and only while a draw is due.
+    // Full history recovers any number of missed sessions. The live feed only
+    // supplements it during a session and may be empty after midnight.
+    const needHistory = manual || !usableHistory(key, prior) ||
+      (!isCurrent(key, prior) && Date.now() - (lastHistoryChecks.get(key) || 0) >= 120000);
+    const history = needHistory ? readHistory(key, request.signal).catch(() => null) : null;
+    if (needHistory) lastHistoryChecks.set(key, Date.now());
     const live = previous => readLive(key, previous, request.signal).catch(() => null);
     const checkLive = usableHistory(key, prior) && !isCurrent(key, prior);
     const direct = checkLive ? live(start.games[key]) : null;
@@ -253,6 +263,16 @@ async function loadResults() {
         loaded = true;
       }
     } catch { /* A live result can still advance an intact cached history. */ }
+    const recovered = await history;
+    if (recovered) {
+      const entry = preferHistory(key, candidate?.games?.[key], recovered);
+      if (entry === recovered) {
+        candidate = { ...candidate, games: { ...candidate?.games, [key]: entry },
+          updateErrors: { ...candidate?.updateErrors } };
+        if (isCurrent(key, entry.draws)) delete candidate.updateErrors[key];
+        loaded = true;
+      }
+    }
     const previous = candidate?.games?.[key];
     if (usableHistory(key, previous?.draws) && !isCurrent(key, previous.draws)) {
       const entry = await (direct && previous.draws[0].id === prior[0].id ? direct : live(previous));
@@ -281,6 +301,9 @@ async function loadResults() {
       else renderTiming();
       if (prior.length && Number(draws[0]?.id) > Number(prior[0].id)) {
         notify(`Đã cập nhật ${GAMES[key].label} kỳ #${draws[0].id}.`);
+      } else if (manual) {
+        notify(isCurrent(key, draws) ? 'Đã kiểm tra đủ ba kỳ gần nhất.'
+          : 'Chưa lấy được kỳ mới nhất từ nguồn. Đang giữ kết quả đã lưu.');
       }
       planRefresh();
     }
@@ -328,7 +351,7 @@ $('apply-draws').addEventListener('click', () => {
     notify(`Đã thêm số từ ${selected.length} kỳ vào bảng loại trừ.`);
   } catch (error) { notify(error.message); }
 });
-$('retry-results').addEventListener('click', loadResults);
+$('retry-results').addEventListener('click', () => loadResults({ manual: true }));
 $('generate-button').addEventListener('click', () => {
   try {
     const state = states[gameId];

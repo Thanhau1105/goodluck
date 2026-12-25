@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { GAMES, SECONDARY_URLS, parseHistory, parseDetail, parseSecondary, updateResults } from './update-results.mjs';
+import { GAMES, SECONDARY_URLS, parseHistory, parseDetail, parseSecondary, scheduledResults, updateResults as collectResults } from './update-results.mjs';
+
+const noHistory = async () => { throw new Error('History source unavailable in offline fixture'); };
+const updateResults = (previous, options = {}) => collectResults(previous, { fetchHistory: noHistory, ...options });
 
 const now = new Date('2026-12-24T15:15:00Z');
 const sample = {
@@ -187,4 +190,163 @@ test('conflicting publisher numbers for known draws never overwrite a valid snap
   assert.deepEqual(result.games, previous.games);
   assert.equal(Object.keys(result.updateErrors).length, 3);
   assert.match(result.updateErrors.lotto, /conflicts with saved draw/);
+});
+
+const newerLotto = [
+  ['01090', '25/12/2026', [5, 7, 12, 28, 34, 12]],
+  ['01089', '25/12/2026', [1, 20, 26, 29, 30, 4]],
+  sample.lotto[0],
+];
+
+function datasetEntry(key, entries, checked) {
+  return {
+    label: GAMES[key].label,
+    source: 'vietvudanh/vietlott-data',
+    sourceUrl: `https://raw.githubusercontent.com/vietvudanh/vietlott-data/master/data/power${GAMES[key].route}.jsonl`,
+    fetchedAt: checked.toISOString(),
+    draws: parseSecondary(secondary(key, entries), key, checked),
+  };
+}
+
+test('full history catches up two missed Lotto draws when both HTML sources are stale', async () => {
+  const previous = await updateResults({}, { fetchPage: fetchTables, now });
+  const checked = new Date('2026-12-25T17:35:00Z');
+  const calls = [];
+  const result = await updateResults(previous, {
+    keys: ['lotto'], now: checked,
+    fetchPage: url => url === SECONDARY_URLS.lotto ? secondary('lotto') : fetchTables(url),
+    fetchHistory: async (key, signal) => {
+      calls.push(key);
+      assert.ok(signal instanceof AbortSignal);
+      return datasetEntry(key, newerLotto, checked);
+    },
+  });
+  assert.deepEqual(calls, ['lotto']);
+  assert.equal(result.games.lotto.source, 'vietvudanh/vietlott-data');
+  assert.deepEqual(result.games.lotto.draws.map(draw => draw.id), ['01090', '01089', '01088']);
+  assert.equal(result.games.lotto.draws[0].firstSeenAt, checked.toISOString());
+  assert.deepEqual(result.updateErrors, {});
+  assert.equal(result.games.mega, previous.games.mega);
+});
+
+test('current official results avoid unnecessary requests to other sources', async () => {
+  let calls = 0;
+  const result = await updateResults({}, {
+    fetchPage: fetchTables, now,
+    fetchHistory: async () => { calls++; throw new Error('Must not fetch'); },
+  });
+  assert.equal(calls, 0);
+  assert.deepEqual(result.updateErrors, {});
+});
+
+test('stale HTTP200 results cannot clear the missing-result error after grace', async () => {
+  const previous = await updateResults({}, { fetchPage: fetchTables, now });
+  previous.updateErrors.lotto = 'Earlier missing result';
+  const checked = new Date('2026-12-25T17:35:00Z');
+  const result = await updateResults(previous, {
+    keys: ['lotto'], now: checked,
+    fetchPage: url => url === SECONDARY_URLS.lotto ? secondary('lotto') : fetchTables(url),
+  });
+  assert.equal(result.games.lotto.draws[0].id, '01088');
+  assert.equal(result.games.lotto.fetchedAt, checked.toISOString());
+  assert.match(result.updateErrors.lotto, /Missing scheduled Lotto 5\/35 result.*2026-12-25T14:00:00.000Z/);
+});
+
+test('the newest verified intermediate history is retained even if the final draw is overdue', async () => {
+  const previous = await updateResults({}, { fetchPage: fetchTables, now });
+  const checked = new Date('2026-12-25T17:35:00Z');
+  const intermediate = [newerLotto[1], ...sample.lotto.slice(0, 2)];
+  const result = await updateResults(previous, {
+    keys: ['lotto'], now: checked,
+    fetchPage: url => url === SECONDARY_URLS.lotto ? secondary('lotto', intermediate) : fetchTables(url),
+    fetchHistory: async key => datasetEntry(key, sample.lotto, checked),
+  });
+  assert.equal(result.games.lotto.draws[0].id, '01089');
+  assert.equal(result.games.lotto.source, 'XSMN.net');
+  assert.match(result.updateErrors.lotto, /Missing scheduled/);
+});
+
+test('publishing grace permits the immediately previous session, but not an older outage', async () => {
+  const previous = await updateResults({}, { fetchPage: fetchTables, now });
+  const intermediate = [newerLotto[1], ...sample.lotto.slice(0, 2)];
+  const fetchPage = url => url === SECONDARY_URLS.lotto ? secondary('lotto', intermediate) : fetchTables(url);
+  const waiting = await updateResults(previous, {
+    keys: ['lotto'], fetchPage, now: new Date('2026-12-25T14:14:59Z'),
+  });
+  assert.deepEqual(waiting.updateErrors, {});
+  const overdue = await updateResults(waiting, {
+    keys: ['lotto'], fetchPage, now: new Date('2026-12-25T14:15:00Z'),
+  });
+  assert.match(overdue.updateErrors.lotto, /Missing scheduled.*2026-12-25T14:00:00.000Z/);
+  const earlierOutage = await updateResults(previous, {
+    keys: ['lotto'], fetchPage: url => url === SECONDARY_URLS.lotto ? secondary('lotto') : fetchTables(url),
+    now: new Date('2026-12-25T14:02:00Z'),
+  });
+  assert.match(earlierOutage.updateErrors.lotto, /Missing scheduled.*2026-12-25T06:00:00.000Z/);
+});
+
+test('tertiary data must contain intact history and agree with saved overlapping draws', async () => {
+  const previous = await updateResults({}, { fetchPage: fetchTables, now });
+  const checked = new Date('2026-12-25T17:35:00Z');
+  const blocked = async () => { throw new Error('HTTP403'); };
+  for (const mutation of [
+    entry => { entry.draws[1].id = '01087'; },
+    entry => { entry.draws[0].special = 13; },
+    entry => { entry.draws[2].main = [2, 4, 5, 9, 20]; },
+  ]) {
+    const entry = datasetEntry('lotto', newerLotto, checked);
+    mutation(entry);
+    const result = await updateResults(previous, {
+      keys: ['lotto'], now: checked, fetchPage: blocked, fetchHistory: async () => entry,
+    });
+    assert.equal(result.games.lotto, previous.games.lotto);
+    assert.ok(result.updateErrors.lotto);
+  }
+});
+
+test('Power uses its longer publication allowance and becomes overdue at33minutes', async () => {
+  const previous = await updateResults({}, { fetchPage: fetchTables, now });
+  const fetchPage = url => url === SECONDARY_URLS.power ? secondary('power') : fetchTables(url);
+  const waiting = await updateResults(previous, {
+    keys: ['power'], fetchPage, now: new Date('2026-12-26T11:32:59Z'),
+  });
+  assert.deepEqual(waiting.updateErrors, {});
+  const overdue = await updateResults(waiting, {
+    keys: ['power'], fetchPage, now: new Date('2026-12-26T11:33:00Z'),
+  });
+  assert.match(overdue.updateErrors.power, /Missing scheduled Power 6\/55 result.*33 minute grace/);
+});
+
+test('late recovery records a missing result even if refresh returned an unchanged snapshot', async () => {
+  const previous = await updateResults({}, { fetchPage: fetchTables, now });
+  const checked = new Date('2026-12-25T17:35:00Z');
+  previous.games.mega = datasetEntry('mega', [
+    ['01606', '25/12/2026', [8, 14, 17, 24, 27, 39]], ...sample.mega.slice(0, 2),
+  ], checked);
+  const attempts = [];
+  const result = await scheduledResults(previous, {
+    clock: () => checked,
+    wait: async () => assert.fail('An overdue recovery should exit after checking once'),
+    live: async () => null,
+    refresh: async (saved, { keys }) => { attempts.push(...keys); return saved; },
+  });
+  assert.deepEqual(attempts, ['lotto']);
+  assert.equal(result.games, previous.games);
+  assert.equal(result.lastAttemptAt, checked.toISOString());
+  assert.match(result.updateErrors.lotto, /Missing scheduled.*2026-12-25T14:00:00.000Z/);
+});
+
+test('a pre-warmed run that exhausts its grace period cannot finish healthy', async () => {
+  const previous = await updateResults({}, { fetchPage: fetchTables, now });
+  let clock = Date.parse('2026-12-25T05:56:00Z');
+  let waits = 0;
+  const result = await scheduledResults(previous, {
+    clock: () => new Date(clock),
+    wait: async ms => { clock += ms; assert.ok(++waits <= 20); },
+    live: async () => null,
+    refresh: async saved => saved,
+  });
+  assert.equal(clock, Date.parse('2026-12-25T06:15:00Z'));
+  assert.equal(result.games.lotto, previous.games.lotto);
+  assert.match(result.updateErrors.lotto, /Missing scheduled.*2026-12-25T06:00:00.000Z/);
 });

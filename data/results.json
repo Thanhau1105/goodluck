@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-25T17:25:24.904Z",
-  "lastAttemptAt": "2026-12-25T17:25:24.904Z",
+  "updatedAt": "2026-12-25T17:40:55.492Z",
+  "lastAttemptAt": "2026-12-25T17:40:55.492Z",
   "updateErrors": {},
   "games": {
     "power": {
       "label": "Power 6/55",
       "source": "XSMN.net",
       "sourceUrl": "https://www.xsmn.net/kqxspower",
-      "fetchedAt": "2026-12-24T15:28:12.656Z",
+      "fetchedAt": "2026-12-25T17:40:57.072Z",
       "draws": [
         {
           "id": "01441",
@@ -59,10 +59,40 @@
     },
     "lotto": {
       "label": "Lotto 5/35",
-      "source": "XSMN.net",
-      "sourceUrl": "https://www.xsmn.net/kqxslotto535",
-      "fetchedAt": "2026-12-25T17:25:25.593Z",
+      "source": "vietvudanh/vietlott-data",
+      "sourceUrl": "https://raw.githubusercontent.com/vietvudanh/vietlott-data/master/data/power535.jsonl",
+      "fetchedAt": "2026-12-25T17:40:57.117Z",
       "draws": [
+        {
+          "id": "01090",
+          "date": "2026-12-25",
+          "main": [
+            5,
+            7,
+            12,
+            28,
+            34
+          ],
+          "special": 12,
+          "sourceUrl": "https://raw.githubusercontent.com/vietvudanh/vietlott-data/master/data/power535.jsonl",
+          "drawTime": "21:00",
+          "firstSeenAt": "2026-12-25T17:40:57.117Z"
+        },
+        {
+          "id": "01089",
+          "date": "2026-12-25",
+          "main": [
+            1,
+            20,
+            26,
+            29,
+            30
+          ],
+          "special": 4,
+          "sourceUrl": "https://raw.githubusercontent.com/vietvudanh/vietlott-data/master/data/power535.jsonl",
+          "drawTime": "13:00",
+          "firstSeenAt": "2026-12-25T17:40:57.117Z"
+        },
         {
           "id": "01088",
           "date": "2026-12-24",
@@ -74,35 +104,7 @@
             20
           ],
           "special": 9,
-          "sourceUrl": "https://www.xsmn.net/kqxslotto535/ngay-24-12-2026",
-          "drawTime": "21:00"
-        },
-        {
-          "id": "01087",
-          "date": "2026-12-24",
-          "main": [
-            4,
-            6,
-            16,
-            22,
-            33
-          ],
-          "special": 8,
-          "sourceUrl": "https://www.xsmn.net/kqxslotto535/ngay-24-12-2026",
-          "drawTime": "13:00"
-        },
-        {
-          "id": "01086",
-          "date": "2026-12-23",
-          "main": [
-            1,
-            13,
-            14,
-            26,
-            31
-          ],
-          "special": 5,
-          "sourceUrl": "https://www.xsmn.net/kqxslotto535/ngay-23-12-2026",
+          "sourceUrl": "https://raw.githubusercontent.com/vietvudanh/vietlott-data/master/data/power535.jsonl",
           "drawTime": "21:00"
         }
       ]
@@ -111,7 +113,7 @@
       "label": "Mega 6/45",
       "source": "XSMN.net",
       "sourceUrl": "https://www.xsmn.net/kqxsmega",
-      "fetchedAt": "2026-12-25T12:50:15.281Z",
+      "fetchedAt": "2026-12-25T17:40:57.460Z",
       "draws": [
         {
           "id": "01606",
