@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-25T12:50:14.140Z",
-  "lastAttemptAt": "2026-12-25T12:50:14.140Z",
+  "updatedAt": "2026-12-25T13:47:39.750Z",
+  "lastAttemptAt": "2026-12-25T13:47:39.750Z",
   "updateErrors": {},
   "games": {
     "power": {
@@ -61,7 +61,7 @@
       "label": "Lotto 5/35",
       "source": "XSMN.net",
       "sourceUrl": "https://www.xsmn.net/kqxslotto535",
-      "fetchedAt": "2026-12-25T12:50:14.827Z",
+      "fetchedAt": "2026-12-25T13:47:40.233Z",
       "draws": [
         {
           "id": "01088",
