@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-26T12:08:00.036Z",
-  "lastAttemptAt": "2026-12-26T12:08:00.036Z",
+  "updatedAt": "2026-12-26T14:28:11.080Z",
+  "lastAttemptAt": "2026-12-26T14:28:11.080Z",
   "updateErrors": {},
   "games": {
     "power": {
@@ -62,8 +62,23 @@
       "label": "Lotto 5/35",
       "source": "XSMN.net",
       "sourceUrl": "https://www.xsmn.net/kqxslotto535",
-      "fetchedAt": "2026-12-26T12:07:59.865Z",
+      "fetchedAt": "2026-12-26T14:28:11.080Z",
       "draws": [
+        {
+          "id": "01092",
+          "date": "2026-12-26",
+          "drawTime": "21:00",
+          "main": [
+            10,
+            11,
+            14,
+            25,
+            27
+          ],
+          "special": 1,
+          "sourceUrl": "https://www.xsmn.net/kqxslotto535",
+          "firstSeenAt": "2026-12-26T14:28:11.080Z"
+        },
         {
           "id": "01091",
           "date": "2026-12-26",
@@ -92,21 +107,6 @@
           "special": 12,
           "sourceUrl": "https://raw.githubusercontent.com/vietvudanh/vietlott-data/master/data/power535.jsonl",
           "drawTime": "21:00",
-          "firstSeenAt": "2026-12-25T17:40:57.117Z"
-        },
-        {
-          "id": "01089",
-          "date": "2026-12-25",
-          "main": [
-            1,
-            20,
-            26,
-            29,
-            30
-          ],
-          "special": 4,
-          "sourceUrl": "https://raw.githubusercontent.com/vietvudanh/vietlott-data/master/data/power535.jsonl",
-          "drawTime": "13:00",
           "firstSeenAt": "2026-12-25T17:40:57.117Z"
         }
       ]
