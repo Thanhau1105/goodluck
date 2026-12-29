@@ -1,15 +1,31 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-28T15:07:20.186Z",
-  "lastAttemptAt": "2026-12-28T15:07:20.186Z",
+  "updatedAt": "2026-12-29T14:13:58.847Z",
+  "lastAttemptAt": "2026-12-29T14:13:58.847Z",
   "updateErrors": {},
   "games": {
     "power": {
       "label": "Power 6/55",
       "source": "XSMN.net",
       "sourceUrl": "https://www.xsmn.net/kqxspower",
-      "fetchedAt": "2026-12-26T12:08:00.618Z",
+      "fetchedAt": "2026-12-29T14:13:59.492Z",
       "draws": [
+        {
+          "id": "01443",
+          "date": "2026-12-29",
+          "main": [
+            14,
+            17,
+            25,
+            44,
+            46,
+            49
+          ],
+          "special": 34,
+          "sourceUrl": "https://www.xsmn.net/kqxspower/ngay-29-12-2026",
+          "drawTime": "18:00",
+          "firstSeenAt": "2026-12-29T14:13:59.492Z"
+        },
         {
           "id": "01442",
           "date": "2026-12-26",
@@ -40,21 +56,6 @@
           "special": 18,
           "sourceUrl": "https://www.xsmn.net/kqxspower/ngay-24-12-2026",
           "drawTime": "18:00"
-        },
-        {
-          "id": "01440",
-          "date": "2026-12-22",
-          "main": [
-            5,
-            18,
-            19,
-            21,
-            44,
-            45
-          ],
-          "special": 34,
-          "sourceUrl": "https://www.xsmn.net/kqxspower/ngay-22-12-2026",
-          "drawTime": "18:00"
         }
       ]
     },
@@ -62,8 +63,38 @@
       "label": "Lotto 5/35",
       "source": "XSMN.net",
       "sourceUrl": "https://www.xsmn.net/kqxslotto535",
-      "fetchedAt": "2026-12-28T15:07:20.804Z",
+      "fetchedAt": "2026-12-29T14:13:59.909Z",
       "draws": [
+        {
+          "id": "01098",
+          "date": "2026-12-29",
+          "main": [
+            10,
+            21,
+            26,
+            27,
+            28
+          ],
+          "special": 4,
+          "sourceUrl": "https://www.xsmn.net/kqxslotto535/ngay-29-12-2026",
+          "drawTime": "21:00",
+          "firstSeenAt": "2026-12-29T14:13:59.909Z"
+        },
+        {
+          "id": "01097",
+          "date": "2026-12-29",
+          "main": [
+            6,
+            7,
+            11,
+            24,
+            34
+          ],
+          "special": 1,
+          "sourceUrl": "https://www.xsmn.net/kqxslotto535/ngay-29-12-2026",
+          "drawTime": "13:00",
+          "firstSeenAt": "2026-12-29T14:13:59.909Z"
+        },
         {
           "id": "01096",
           "date": "2026-12-28",
@@ -78,36 +109,6 @@
           "sourceUrl": "https://www.xsmn.net/kqxslotto535/ngay-28-12-2026",
           "drawTime": "21:00",
           "firstSeenAt": "2026-12-28T15:07:20.804Z"
-        },
-        {
-          "id": "01095",
-          "date": "2026-12-28",
-          "main": [
-            6,
-            13,
-            22,
-            30,
-            32
-          ],
-          "special": 3,
-          "sourceUrl": "https://www.xsmn.net/kqxslotto535/ngay-28-12-2026",
-          "drawTime": "13:00",
-          "firstSeenAt": "2026-12-28T15:07:20.804Z"
-        },
-        {
-          "id": "01094",
-          "date": "2026-12-27",
-          "main": [
-            7,
-            10,
-            13,
-            24,
-            25
-          ],
-          "special": 6,
-          "sourceUrl": "https://www.xsmn.net/kqxslotto535/ngay-27-12-2026",
-          "drawTime": "21:00",
-          "firstSeenAt": "2026-12-27T14:48:47.964Z"
         }
       ]
     },
