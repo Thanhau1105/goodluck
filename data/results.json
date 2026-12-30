@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-29T14:13:58.847Z",
-  "lastAttemptAt": "2026-12-29T14:13:58.847Z",
+  "updatedAt": "2026-12-30T13:25:24.530Z",
+  "lastAttemptAt": "2026-12-30T13:25:24.530Z",
   "updateErrors": {},
   "games": {
     "power": {
@@ -63,8 +63,23 @@
       "label": "Lotto 5/35",
       "source": "XSMN.net",
       "sourceUrl": "https://www.xsmn.net/kqxslotto535",
-      "fetchedAt": "2026-12-29T14:13:59.909Z",
+      "fetchedAt": "2026-12-30T13:25:24.324Z",
       "draws": [
+        {
+          "id": "01099",
+          "date": "2026-12-30",
+          "drawTime": "13:00",
+          "main": [
+            10,
+            14,
+            20,
+            21,
+            23
+          ],
+          "special": 9,
+          "sourceUrl": "https://www.xsmn.net/kqxslotto535",
+          "firstSeenAt": "2026-12-30T13:25:24.324Z"
+        },
         {
           "id": "01098",
           "date": "2026-12-29",
@@ -94,21 +109,6 @@
           "sourceUrl": "https://www.xsmn.net/kqxslotto535/ngay-29-12-2026",
           "drawTime": "13:00",
           "firstSeenAt": "2026-12-29T14:13:59.909Z"
-        },
-        {
-          "id": "01096",
-          "date": "2026-12-28",
-          "main": [
-            14,
-            21,
-            28,
-            32,
-            34
-          ],
-          "special": 6,
-          "sourceUrl": "https://www.xsmn.net/kqxslotto535/ngay-28-12-2026",
-          "drawTime": "21:00",
-          "firstSeenAt": "2026-12-28T15:07:20.804Z"
         }
       ]
     },
@@ -116,8 +116,24 @@
       "label": "Mega 6/45",
       "source": "XSMN.net",
       "sourceUrl": "https://www.xsmn.net/kqxsmega",
-      "fetchedAt": "2026-12-27T12:22:07.304Z",
+      "fetchedAt": "2026-12-30T13:25:25.011Z",
       "draws": [
+        {
+          "id": "01608",
+          "date": "2026-12-30",
+          "main": [
+            5,
+            14,
+            29,
+            31,
+            33,
+            39
+          ],
+          "special": null,
+          "sourceUrl": "https://www.xsmn.net/kqxsmega/ngay-30-12-2026",
+          "drawTime": "18:00",
+          "firstSeenAt": "2026-12-30T13:25:25.011Z"
+        },
         {
           "id": "01607",
           "date": "2026-12-27",
@@ -149,21 +165,6 @@
           "sourceUrl": "https://www.xsmn.net/kqxsmega/ngay-25-12-2026",
           "drawTime": "18:00",
           "firstSeenAt": "2026-12-25T12:50:15.281Z"
-        },
-        {
-          "id": "01605",
-          "date": "2026-12-23",
-          "main": [
-            1,
-            22,
-            23,
-            36,
-            39,
-            41
-          ],
-          "special": null,
-          "sourceUrl": "https://www.xsmn.net/kqxsmega/ngay-23-12-2026",
-          "drawTime": "18:00"
         }
       ]
     }
