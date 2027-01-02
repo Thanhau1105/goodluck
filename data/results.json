@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2027-01-02T12:48:27.999Z",
-  "lastAttemptAt": "2027-01-02T12:48:27.999Z",
+  "updatedAt": "2027-01-02T14:49:37.832Z",
+  "lastAttemptAt": "2027-01-02T14:49:37.832Z",
   "updateErrors": {},
   "games": {
     "power": {
@@ -64,8 +64,23 @@
       "label": "Lotto 5/35",
       "source": "XSMN.net",
       "sourceUrl": "https://www.xsmn.net/kqxslotto535",
-      "fetchedAt": "2027-01-02T12:48:27.791Z",
+      "fetchedAt": "2027-01-02T14:49:37.832Z",
       "draws": [
+        {
+          "id": "01106",
+          "date": "2027-01-02",
+          "drawTime": "21:00",
+          "main": [
+            7,
+            9,
+            24,
+            25,
+            31
+          ],
+          "special": 11,
+          "sourceUrl": "https://www.xsmn.net/kqxslotto535",
+          "firstSeenAt": "2027-01-02T14:49:37.832Z"
+        },
         {
           "id": "01105",
           "date": "2027-01-02",
@@ -94,21 +109,6 @@
           "special": 8,
           "sourceUrl": "https://www.xsmn.net/kqxslotto535/ngay-01-01-2027",
           "drawTime": "21:00",
-          "firstSeenAt": "2027-01-01T14:11:41.380Z"
-        },
-        {
-          "id": "01103",
-          "date": "2027-01-01",
-          "main": [
-            3,
-            5,
-            14,
-            26,
-            29
-          ],
-          "special": 4,
-          "sourceUrl": "https://www.xsmn.net/kqxslotto535/ngay-01-01-2027",
-          "drawTime": "13:00",
           "firstSeenAt": "2027-01-01T14:11:41.380Z"
         }
       ]
